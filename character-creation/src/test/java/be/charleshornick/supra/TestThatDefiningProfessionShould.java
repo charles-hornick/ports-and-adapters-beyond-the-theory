@@ -27,20 +27,31 @@ import static org.assertj.core.api.Assertions.assertThat;
 @DisplayName("Defining a profession should")
 class TestThatDefiningProfessionShould {
 
+    private static final Map<PrimaryCharacteristicName, Integer> WARRIOR_POINTS = Map.of(
+            PrimaryCharacteristicName.COURAGE, 5,
+            PrimaryCharacteristicName.WILLPOWER, 2,
+            PrimaryCharacteristicName.CHARISMA, 2,
+            PrimaryCharacteristicName.CONSTITUTION, 5,
+            PrimaryCharacteristicName.STRENGTH, 5
+    );
+
     private final ForStoringSnapshot forStoringSnapshot = Result::success;
     private final ForLoadingProfession forLoadingProfession = name -> Option.option(ProfessionFixture.get(name));
 
     @Test
-    @DisplayName("Fail when not enough creation points are left")
-    void failWhenNotEnoughCreationPointAreLeft() {
-        // High human (8) + warrior (6) = 14, for 12 allowed.
-        final ForLoadingSnapshot forLoadingSnapshot = _ -> Result.success(Option.some(SnapshotFixture.getHighHuman()));
+    @DisplayName("Accept a negative balance of creation points, to be settled before the end of the creation")
+    void acceptANegativeBalanceOfCreationPoints() {
+        // High human (8) + warrior (6) = 14, for 12 at the start. Flaws and equipment give points back later.
+        final ForLoadingSnapshot forLoadingSnapshot = _ -> Result.success(Option.some(
+                SnapshotFixture.getWithRaceAndInvestedPointIn(RaceName.HIGH_HUMAN, WARRIOR_POINTS)
+        ));
 
-        final var result = new DefineProfession(forLoadingSnapshot, forStoringSnapshot, forLoadingProfession)
+        final var snapshot = assertSuccess(new DefineProfession(forLoadingSnapshot, forStoringSnapshot, forLoadingProfession)
                 .named(ProfessionName.WARRIOR)
-                .toCharacterNamed(DefaultCharacterData.NAME);
+                .toCharacterNamed(DefaultCharacterData.NAME));
 
-        assertFailureCause(result, new SupraCause.RuleViolation("creation.points.exhausted", null));
+        assertThat(snapshot.profession()).isEqualTo(ProfessionFixture.get(ProfessionName.WARRIOR));
+        assertThat(snapshot.pointsLeft()).isEqualTo(-2);
     }
 
     @Test

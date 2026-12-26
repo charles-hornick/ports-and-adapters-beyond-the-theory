@@ -20,14 +20,16 @@ class TestThatMappingAFailureShould {
 
     private static final Cause NOT_FOUND = new SupraCause.NotFound("character", "Borgrim");
     private static final Cause INVALID = new SupraCause.InvalidInput("race", "does.not.exist");
+    private static final Cause CONFLICT = new SupraCause.Conflict("character.name", "already.taken");
+    private static final Cause RULE = new SupraCause.RuleViolation("characteristic.points.maxed", "COURAGE");
     private static final Cause DEFECT = new SupraCause.Technical("snapshot.store.unexpected.error", new IllegalStateException("disk full"));
 
     private static Stream<Arguments> causesAndExpectedStatus() {
         return Stream.of(
                 Arguments.of(NOT_FOUND, HttpStatus.NOT_FOUND),
                 Arguments.of(INVALID, HttpStatus.BAD_REQUEST),
-                Arguments.of(new SupraCause.Conflict("character.name", "already.taken"), HttpStatus.CONFLICT),
-                Arguments.of(new SupraCause.RuleViolation("characteristic.points.maxed", "COURAGE"), HttpStatus.UNPROCESSABLE_CONTENT)
+                Arguments.of(CONFLICT, HttpStatus.CONFLICT),
+                Arguments.of(RULE, HttpStatus.UNPROCESSABLE_CONTENT)
         );
     }
 
@@ -51,13 +53,25 @@ class TestThatMappingAFailureShould {
         assertThat(response.getBody()).isEqualTo(cause.message());
     }
 
-    @Test
-    @DisplayName("Use the status of the first cause and report every message")
-    void reportEveryMessage() {
-        final var response = ResultResponseMapper.toError(Causes.composite(Result.failure(NOT_FOUND), Result.failure(INVALID)));
+    private static Stream<Arguments> causesByPriority() {
+        return Stream.of(
+                Arguments.of(NOT_FOUND, INVALID, HttpStatus.NOT_FOUND),
+                Arguments.of(INVALID, CONFLICT, HttpStatus.BAD_REQUEST),
+                Arguments.of(CONFLICT, RULE, HttpStatus.CONFLICT)
+        );
+    }
 
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
-        assertThat(response.getBody()).isEqualTo("character.not.found, race.does.not.exist");
+    @ParameterizedTest(name = "{index} > {0} comes before {1}")
+    @MethodSource("causesByPriority")
+    @DisplayName("Use the status of the most relevant cause, whatever their order, and report every message")
+    void useTheStatusOfTheMostRelevantCause(final Cause first, final Cause second, final HttpStatus expected) {
+        final var response = ResultResponseMapper.toError(Causes.composite(Result.failure(first), Result.failure(second)));
+        final var reversed = ResultResponseMapper.toError(Causes.composite(Result.failure(second), Result.failure(first)));
+
+        assertThat(response.getStatusCode()).isEqualTo(expected);
+        assertThat(response.getBody()).isEqualTo(first.message() + ", " + second.message());
+        assertThat(reversed.getStatusCode()).isEqualTo(expected);
+        assertThat(reversed.getBody()).isEqualTo(second.message() + ", " + first.message());
     }
 
     @Test

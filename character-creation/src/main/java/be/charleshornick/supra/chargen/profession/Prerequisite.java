@@ -37,8 +37,4 @@ public record Prerequisite(Map<PrimaryCharacteristicName, Integer> characteristi
         return this.characteristicsToMatch.entrySet().stream()
                 .allMatch(e -> characteristics.getOrDefault(e.getKey(), 0) >= e.getValue());
     }
-
-    public boolean isRaceForbidden(final Race race) {
-        return this.forbiddenRace.contains(race.name());
-    }
 }

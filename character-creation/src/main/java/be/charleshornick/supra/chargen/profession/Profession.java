@@ -1,5 +1,6 @@
 package be.charleshornick.supra.chargen.profession;
 
+import be.charleshornick.supra.chargen.characteristic.PrimaryCharacteristicName;
 import be.charleshornick.supra.chargen.fault.SupraCause;
 import be.charleshornick.supra.chargen.state.CreationPointConsumer;
 import be.charleshornick.supra.chargen.race.Race;
@@ -20,15 +21,15 @@ public record Profession(ProfessionName name,
         return new Profession(ProfessionName.UNDEFINED, ProfessionType.UNDEFINED, "", 0, Prerequisite.emptyPrerequisite(), List.of(), List.of());
     }
 
-    public boolean isRaceForbidden(final Race race) {
-        return this.prerequisite.isRaceForbidden(race);
+    public boolean isStillReachedBy(final Race race, final Map<PrimaryCharacteristicName, Integer> characteristics) {
+        return this.prerequisite.arePrerequisiteFulfilled(race, characteristics);
     }
 
     public boolean isUndefined() {
         return this.name.isTechnical();
     }
 
-    public Result<Profession> validatePrerequisite(final Race name, final Map<be.charleshornick.supra.chargen.characteristic.PrimaryCharacteristicName, Integer> characteristics) {
+    public Result<Profession> validatePrerequisite(final Race name, final Map<PrimaryCharacteristicName, Integer> characteristics) {
         if (this.type.isEvolutionType() || !this.prerequisite.arePrerequisiteFulfilled(name, characteristics)) {
             return Result.failure(new SupraCause.RuleViolation("prerequisite.unfulfilled", "impossible.to.become." + this.name));
         }

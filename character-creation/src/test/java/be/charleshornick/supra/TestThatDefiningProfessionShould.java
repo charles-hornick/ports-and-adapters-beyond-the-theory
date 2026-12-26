@@ -171,24 +171,16 @@ class TestThatDefiningProfessionShould {
     }
 
     @Test
-    @DisplayName("Fail when characteristic prerequisites are not met")
-    void failWhenCharacteristicPrerequisitesAreNotMet() {
-        final ForLoadingSnapshot forLoadingSnapshot = _ -> Result.success(Option.some(
-                SnapshotFixture.getWithRaceAndInvestedPointIn(
-                        RaceName.HUMAN,
-                        Map.of(
-                                PrimaryCharacteristicName.COURAGE, 2,
-                                PrimaryCharacteristicName.WILLPOWER, 1,
-                                PrimaryCharacteristicName.CHARISMA, 1
-                        )
-                )
-        ));
+    @DisplayName("Accept a profession whose characteristics are not reached yet, and keep the race")
+    void acceptAProfessionWhoseCharacteristicsAreNotReachedYet() {
+        final ForLoadingSnapshot forLoadingSnapshot = _ -> Result.success(Option.some(SnapshotFixture.getWithRace(RaceName.HUMAN)));
 
-        final var result = new DefineProfession(forLoadingSnapshot, forStoringSnapshot, forLoadingProfession)
+        final var snapshot = assertSuccess(new DefineProfession(forLoadingSnapshot, forStoringSnapshot, forLoadingProfession)
                 .named(ProfessionName.WARRIOR)
-                .toCharacterNamed(DefaultCharacterData.NAME);
+                .toCharacterNamed(DefaultCharacterData.NAME));
 
-        assertFailureCause(result, new SupraCause.RuleViolation("prerequisite.unfulfilled", "impossible.to.become.WARRIOR"));
+        assertThat(snapshot.profession()).isEqualTo(ProfessionFixture.get(ProfessionName.WARRIOR));
+        assertThat(snapshot.race().name()).isEqualTo(RaceName.HUMAN);
     }
 
     @Test

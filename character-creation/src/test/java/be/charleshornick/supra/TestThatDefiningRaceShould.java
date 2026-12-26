@@ -41,9 +41,9 @@ import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
  *     <li>keep the character snapshot unchanged when the same race is already set</li>
  *     <li>succeeded when no profession is already defined</li>
  *     <li>succeeded replacing the race by another one</li>
- *     <li>keep profession when prerequisites are fulfilled</li>
- *     <li>remove profession when prerequisites are not fulfilled (race)</li>
- *     <li>remove profession when prerequisites are not fulfilled (characteristics)</li>
+ *     <li>keep profession when the race is not forbidden</li>
+ *     <li>remove profession when the race is forbidden</li>
+ *     <li>keep profession when its characteristics are not reached (checked at the end of the creation)</li>
  *     <li>consume the correct amount of creation points</li>
  * </ul>
  */
@@ -108,8 +108,8 @@ class TestThatDefiningRaceShould {
     }
 
     @Test
-    @DisplayName("Reset the already defined profession when the new race no longer reaches its characteristics")
-    void resetAlreadyDefinedProfessionWhenCharacteristicsAreNoLongerReached() {
+    @DisplayName("Keep the already defined profession when the new race no longer reaches its characteristics")
+    void keepAlreadyDefinedProfessionWhenCharacteristicsAreNoLongerReached() {
         // Human warrior: constitution 8 + 4 = 12. Half-elf: 7 + 4 = 11, for 12 required.
         final var baseSnapshot = SnapshotFixture.getWithProfessionAndInvestedPointIn(
                 RaceName.HUMAN,
@@ -131,33 +131,8 @@ class TestThatDefiningRaceShould {
         final var snapshot = assertSuccess(result);
 
         assertThat(snapshot.race().name()).isEqualTo(RaceName.HALF_ELF);
-        assertThat(snapshot.profession().name()).isEqualTo(ProfessionName.UNDEFINED);
-        assertThat(snapshot.pointsLeft()).isEqualTo(10);
-    }
-
-    @Test
-    @DisplayName("Keep the already defined profession when the new race still reaches its characteristics")
-    void keepAlreadyDefinedProfessionWhenCharacteristicsAreStillReached() {
-        final var baseSnapshot = SnapshotFixture.getWithProfessionAndInvestedPointIn(
-                RaceName.HUMAN,
-                ProfessionName.COMBAT_MERCENARY,
-                Map.of(
-                        PrimaryCharacteristicName.COURAGE, 4,
-                        PrimaryCharacteristicName.WILLPOWER, 2,
-                        PrimaryCharacteristicName.CONSTITUTION, 4,
-                        PrimaryCharacteristicName.STRENGTH, 5
-                )
-        );
-        final ForLoadingSnapshot forLoadingSnapshot = _ -> Result.success(Option.some(baseSnapshot));
-
-        final var result = new DefineRace(forLoadingSnapshot, this.forStoringSnapshot, this.forLoadingRace)
-                .named(RaceName.DWARF)
-                .toCharacterNamed(DefaultCharacterData.NAME);
-
-        final var snapshot = assertSuccess(result);
-
-        assertThat(snapshot.profession().name()).isEqualTo(ProfessionName.COMBAT_MERCENARY);
-        assertThat(snapshot.pointsLeft()).isEqualTo(2);
+        assertThat(snapshot.profession().name()).isEqualTo(ProfessionName.WARRIOR);
+        assertThat(snapshot.pointsLeft()).isEqualTo(4);
     }
 
     @Test

@@ -3,7 +3,6 @@ package be.charleshornick.supra.chargen.define.profession;
 import be.charleshornick.supra.chargen.define.ToCharacter;
 import be.charleshornick.supra.chargen.define.ForLoadingSnapshot;
 import be.charleshornick.supra.chargen.ForStoringSnapshot;
-import be.charleshornick.supra.chargen.fault.ErrorCause;
 import be.charleshornick.supra.chargen.fault.SupraCause;
 import be.charleshornick.supra.chargen.state.snapshot.Snapshot;
 import be.charleshornick.supra.chargen.profession.Profession;
@@ -50,7 +49,7 @@ final class DefineProfessionStep implements ToCharacter {
     private Result<Profession> getProfession(final ProfessionName professionName) {
         return Option.some(professionName)
                 .flatMap(this.forLoadingProfession::getProfessionDetails)
-                .toResult(ErrorCause.PROFESSION_DOES_NOT_EXIST);
+                .toResult(new SupraCause.InvalidInput("profession", "does.not.exist"));
     }
 
     private Result<be.charleshornick.supra.chargen.define.profession.Character> applyProfession(final Tuple.Tuple2<Snapshot, Profession> data) {

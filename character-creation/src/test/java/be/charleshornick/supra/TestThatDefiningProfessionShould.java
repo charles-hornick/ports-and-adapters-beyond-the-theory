@@ -4,7 +4,7 @@ import be.charleshornick.supra.chargen.ForStoringSnapshot;
 import be.charleshornick.supra.chargen.define.profession.DefineProfession;
 import be.charleshornick.supra.chargen.define.profession.ForLoadingProfession;
 import be.charleshornick.supra.chargen.define.ForLoadingSnapshot;
-import be.charleshornick.supra.chargen.fault.ErrorCause;
+import be.charleshornick.supra.chargen.fault.SupraCause;
 import be.charleshornick.supra.fixture.DefaultCharacterData;
 import be.charleshornick.supra.fixture.ProfessionFixture;
 import be.charleshornick.supra.fixture.SnapshotFixture;
@@ -112,7 +112,7 @@ class TestThatDefiningProfessionShould {
                 .named(null)
                 .toCharacterNamed(DefaultCharacterData.NAME)
                 .onSuccess(_ -> fail("Test should fail when no profession name is given."))
-                .onFailure(cause -> AssertionsForClassTypes.assertThat(cause).isEqualTo(Causes.composite(Result.failure(ErrorCause.PROFESSION_DOES_NOT_EXIST))));
+                .onFailure(cause -> AssertionsForClassTypes.assertThat(cause).isEqualTo(Causes.composite(Result.failure(new SupraCause.InvalidInput("profession", "does.not.exist")))));
     }
 
     @Test

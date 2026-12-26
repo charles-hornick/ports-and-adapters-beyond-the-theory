@@ -1,6 +1,6 @@
 package be.charleshornick.supra.chargen.define.profession;
 
-import be.charleshornick.supra.chargen.fault.ErrorCause;
+import be.charleshornick.supra.chargen.fault.SupraCause;
 import be.charleshornick.supra.chargen.state.Recorder;
 import be.charleshornick.supra.chargen.state.snapshot.Action;
 import be.charleshornick.supra.chargen.state.snapshot.Snapshot;
@@ -40,7 +40,7 @@ class Character implements Recorder {
                     .map(_ -> this);
         }
 
-        return Result.failure(ErrorCause.NOT_ENOUGH_CREATION_POINT);
+        return Result.failure(new SupraCause.RuleViolation("creation.points.exhausted", null));
     }
 
     @Override

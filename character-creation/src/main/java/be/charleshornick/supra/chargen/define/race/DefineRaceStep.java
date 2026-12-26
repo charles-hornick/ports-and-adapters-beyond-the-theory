@@ -3,7 +3,6 @@ package be.charleshornick.supra.chargen.define.race;
 import be.charleshornick.supra.chargen.define.ToCharacter;
 import be.charleshornick.supra.chargen.define.ForLoadingSnapshot;
 import be.charleshornick.supra.chargen.ForStoringSnapshot;
-import be.charleshornick.supra.chargen.fault.ErrorCause;
 import be.charleshornick.supra.chargen.fault.SupraCause;
 import be.charleshornick.supra.chargen.state.snapshot.Snapshot;
 import be.charleshornick.supra.chargen.race.Race;
@@ -19,7 +18,10 @@ final class DefineRaceStep implements ToCharacter {
     private final ForLoadingRace forLoadingRace;
     private final RaceName race;
 
-    DefineRaceStep(final ForLoadingSnapshot forLoadingSnapshot, final ForStoringSnapshot forStoringSnapshot, final ForLoadingRace forLoadingRace, final RaceName race) {
+    DefineRaceStep(final ForLoadingSnapshot forLoadingSnapshot,
+                   final ForStoringSnapshot forStoringSnapshot,
+                   final ForLoadingRace forLoadingRace,
+                   final RaceName race) {
         this.forLoadingSnapshot = forLoadingSnapshot;
         this.forStoringSnapshot = forStoringSnapshot;
         this.forLoadingRace = forLoadingRace;
@@ -34,7 +36,7 @@ final class DefineRaceStep implements ToCharacter {
         return Result.all(character, race)
                 .id()
                 .flatMap(this::applyRace)
-                .map(be.charleshornick.supra.chargen.define.race.Character::doSnapshot)
+                .map(Character::doSnapshot)
                 .flatMap(this.forStoringSnapshot::store);
     }
 
@@ -47,10 +49,10 @@ final class DefineRaceStep implements ToCharacter {
     private Result<Race> getRace(final RaceName raceName) {
         return Option.some(raceName)
                 .flatMap(this.forLoadingRace::getRaceDetails)
-                .toResult(ErrorCause.RACE_DOES_NOT_EXIST);
+                .toResult(new SupraCause.InvalidInput("race", "does.not.exist"));
     }
 
-    private Result<be.charleshornick.supra.chargen.define.race.Character> applyRace(final Tuple.Tuple2<Snapshot, Race> data) {
+    private Result<Character> applyRace(final Tuple.Tuple2<Snapshot, Race> data) {
         final var snapshot = data.first();
         final var race = data.last();
 

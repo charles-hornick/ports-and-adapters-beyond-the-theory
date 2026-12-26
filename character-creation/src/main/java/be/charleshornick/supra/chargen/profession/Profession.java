@@ -30,7 +30,10 @@ public record Profession(ProfessionName name,
     }
 
     public Result<Profession> validatePrerequisite(final Race name, final Map<PrimaryCharacteristicName, Integer> characteristics) {
-        if (this.type.isEvolutionType() || !this.prerequisite.arePrerequisiteFulfilled(name, characteristics)) {
+        if (this.type.isEvolutionType()) {
+            return Result.failure(new SupraCause.RuleViolation("profession.evolution.not.allowed.at.creation", this.name.toString()));
+        }
+        if (!this.prerequisite.arePrerequisiteFulfilled(name, characteristics)) {
             return Result.failure(new SupraCause.RuleViolation("prerequisite.unfulfilled", "impossible.to.become." + this.name));
         }
         return Result.success(this);

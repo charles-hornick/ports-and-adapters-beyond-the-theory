@@ -113,6 +113,18 @@ class TestThatDefiningProfessionShould {
     }
 
     @Test
+    @DisplayName("Fail when the snapshot cannot be stored")
+    void failWhenTheSnapshotCannotBeStored() {
+        final ForLoadingSnapshot forLoadingSnapshot = _ -> Result.success(Option.some(SnapshotFixture.getDefaultOne()));
+
+        final var result = new DefineProfession(forLoadingSnapshot, UNAVAILABLE_STORAGE, forLoadingProfession)
+                .named(ProfessionName.WARRIOR)
+                .toCharacterNamed(DefaultCharacterData.NAME);
+
+        assertThat(assertTechnicalFailure(result).code()).isEqualTo("character.store.failed");
+    }
+
+    @Test
     @DisplayName("Fail when profession is unknown to compendium")
     void failWhenProfessionIsUnknownToCompendium() {
         final ForLoadingSnapshot forLoadingSnapshot = _ -> Result.success(Option.some(SnapshotFixture.getDefaultOne()));

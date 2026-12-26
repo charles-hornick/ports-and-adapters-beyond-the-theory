@@ -1,8 +1,9 @@
 package be.charleshornick.supra.chargen.create;
 
-import org.pragmatica.lang.Result;
-import org.pragmatica.lang.Unit;
+import be.charleshornick.supra.chargen.fault.CharacterAlreadyExistsException;
 
 public interface ForRegisteringName {
-    Result<Unit> register(String name);
+
+    /** @throws CharacterAlreadyExistsException when the name is already taken */
+    void register(String name);
 }

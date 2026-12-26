@@ -2,7 +2,6 @@ package be.charleshornick.supra.chargen.create;
 
 import be.charleshornick.supra.chargen.ForStoringSnapshot;
 import be.charleshornick.supra.chargen.state.snapshot.Snapshot;
-import org.pragmatica.lang.Result;
 
 public final class CreateCharacter {
 
@@ -14,11 +13,18 @@ public final class CreateCharacter {
         this.forStoringSnapshot = forStoringSnapshot;
     }
 
-    public Result<Snapshot> named(final String characterName) {
-        return new CharacterNameRegister(this.forRegisteringName)
-                .registering(characterName)
-                .map(Character::withName)
-                .map(Character::doSnapshot)
-                .flatMap(this.forStoringSnapshot::store);
+    /**
+     * @throws be.charleshornick.supra.chargen.fault.InvalidCharacterNameException when the name is empty
+     * @throws be.charleshornick.supra.chargen.fault.CharacterAlreadyExistsException when the name is already taken
+     */
+    public Snapshot named(final String characterName) {
+        final var name = new CharacterNameRegister(this.forRegisteringName).registering(characterName);
+
+        return this.forStoringSnapshot
+                .store(Character.withName(name).doSnapshot())
+                .fold(
+                        cause -> { throw new IllegalStateException(cause.message()); },
+                        snapshot -> snapshot
+                );
     }
 }

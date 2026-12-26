@@ -29,26 +29,11 @@ import java.util.stream.Stream;
 import static be.charleshornick.supra.assertion.ResultAssertion.*;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 
-/**
- * Defining a race should
- * <ul>
- *     <li>failed when the character does not exist -> SupraCause.NotFound</li>
- *     <li>failed when the race does not exist -> SupraCause.InvalidInput</li>
- *     <li>failed when the requested race is UNDEFINED -> SupraCause.InvalidInput</li>
- *     <li>failed when saving the snapshot fails -> SupraCause.Technical</li>
- * </ul>
- * <ul>
- *     <li>keep the character snapshot unchanged when the same race is already set</li>
- *     <li>succeeded when no profession is already defined</li>
- *     <li>succeeded replacing the race by another one</li>
- *     <li>keep profession when the race is not forbidden</li>
- *     <li>remove profession when the race is forbidden</li>
- *     <li>keep profession when its characteristics are not reached (checked at the end of the creation)</li>
- *     <li>consume the correct amount of creation points</li>
- * </ul>
- */
 @DisplayName("Defining a race should")
 class TestThatDefiningRaceShould {
+
+    /** Nothing can be stored: a success proves that nothing had to be. */
+    private static final ForStoringSnapshot UNAVAILABLE_STORAGE = _ -> Result.failure(new SupraCause.Technical("character.store.failed", null));
 
     private final ForStoringSnapshot forStoringSnapshot = Result::success;
     private final ForLoadingRace forLoadingRace = name -> Option.option(RaceFixture.get(name));
@@ -209,6 +194,18 @@ class TestThatDefiningRaceShould {
         assertThat(snapshot).isEqualTo(expected);
     }
 
+    @Test
+    @DisplayName("Change nothing when the character already has this race")
+    void changeNothingWhenTheCharacterAlreadyHasThisRace() {
+        final var current = SnapshotFixture.getWithRace(RaceName.DWARF);
+
+        final var result = new DefineRace(_ -> Result.success(Option.some(current)), UNAVAILABLE_STORAGE, this.forLoadingRace)
+                .named(RaceName.DWARF)
+                .toCharacterNamed(DefaultCharacterData.NAME);
+
+        assertThat(assertSuccess(result)).isEqualTo(current);
+    }
+
     @ParameterizedTest(name = "{index} > Defining {0} should leave {1} creation points")
     @MethodSource("racesAndExpectedCreationPointsLeft")
     @DisplayName("Consume the right amount of creation points")
@@ -247,6 +244,18 @@ class TestThatDefiningRaceShould {
                 .toCharacterNamed(DefaultCharacterData.NAME);
 
         assertFailureCause(result, new SupraCause.InvalidInput("race", "cannot.be.undefined"));
+    }
+
+    @Test
+    @DisplayName("Fail when the snapshot cannot be stored")
+    void failWhenTheSnapshotCannotBeStored() {
+        final ForLoadingSnapshot forLoadingSnapshot = _ -> Result.success(Option.some(SnapshotFixture.getDefaultOne()));
+
+        final var result = new DefineRace(forLoadingSnapshot, UNAVAILABLE_STORAGE, this.forLoadingRace)
+                .named(RaceName.ELF)
+                .toCharacterNamed(DefaultCharacterData.NAME);
+
+        assertThat(assertTechnicalFailure(result).code()).isEqualTo("character.store.failed");
     }
 
     @Test

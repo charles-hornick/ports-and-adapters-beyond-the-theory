@@ -47,6 +47,10 @@ final class DefineProfessionStep implements ToCharacter {
     }
 
     private Result<Profession> getProfession(final ProfessionName professionName) {
+        if (professionName == ProfessionName.UNDEFINED) {
+            return Result.failure(new SupraCause.InvalidInput("profession", "cannot.be.undefined"));
+        }
+
         return Option.some(professionName)
                 .flatMap(this.forLoadingProfession::getProfessionDetails)
                 .toResult(new SupraCause.InvalidInput("profession", "does.not.exist"));

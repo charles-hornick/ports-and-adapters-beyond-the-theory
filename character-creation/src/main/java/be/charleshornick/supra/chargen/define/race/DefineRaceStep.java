@@ -47,6 +47,10 @@ final class DefineRaceStep implements ToCharacter {
     }
 
     private Result<Race> getRace(final RaceName raceName) {
+        if (raceName == RaceName.UNDEFINED) {
+            return Result.failure(new SupraCause.InvalidInput("race", "cannot.be.undefined"));
+        }
+
         return Option.some(raceName)
                 .flatMap(this.forLoadingRace::getRaceDetails)
                 .toResult(new SupraCause.InvalidInput("race", "does.not.exist"));

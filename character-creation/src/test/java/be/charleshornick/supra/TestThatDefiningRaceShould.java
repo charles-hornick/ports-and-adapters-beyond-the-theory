@@ -203,6 +203,19 @@ class TestThatDefiningRaceShould {
     }
 
     @Test
+    @DisplayName("Keep a profession chosen before the race, even if its characteristics are not reached yet")
+    void keepAProfessionChosenBeforeTheRace() {
+        final ForLoadingSnapshot forLoadingSnapshot = _ -> Result.success(Option.some(SnapshotFixture.getWithProfession(ProfessionName.WARRIOR)));
+
+        final var snapshot = assertSuccess(new DefineRace(forLoadingSnapshot, this.forStoringSnapshot, this.forLoadingRace)
+                .named(RaceName.HUMAN)
+                .toCharacterNamed(DefaultCharacterData.NAME));
+
+        assertThat(snapshot.race().name()).isEqualTo(RaceName.HUMAN);
+        assertThat(snapshot.profession().name()).isEqualTo(ProfessionName.WARRIOR);
+    }
+
+    @Test
     @DisplayName("Successfully change from one race to another")
     void successfullyChangeFromOneRaceToAnother() {
         final ForLoadingSnapshot forLoadingSnapshot = _ -> Result.success(Option.some(SnapshotFixture.getWithRace(RaceName.DWARF)));

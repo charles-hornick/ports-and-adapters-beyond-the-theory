@@ -67,16 +67,32 @@ class TestThatDefiningProfessionShould {
     }
 
     @Test
-    @DisplayName("Fail when race is forbidden")
-    void failWhenRaceIsForbidden() {
-        // The elf adventurer has no characteristic to reach: only the race can be refused.
-        final ForLoadingSnapshot forLoadingSnapshot = _ -> Result.success(Option.some(SnapshotFixture.getWithRace(RaceName.DWARF)));
+    @DisplayName("Remove the race and its invested points when the profession is forbidden to it")
+    void removeTheRaceWhenTheProfessionIsForbiddenToIt() {
+        final ForLoadingSnapshot forLoadingSnapshot = _ -> Result.success(Option.some(
+                SnapshotFixture.getWithRaceAndInvestedPointIn(RaceName.ELF, Map.of(PrimaryCharacteristicName.COURAGE, 4))
+        ));
 
-        final var result = new DefineProfession(forLoadingSnapshot, forStoringSnapshot, forLoadingProfession)
-                .named(ProfessionName.ELF_ADVENTURER)
-                .toCharacterNamed(DefaultCharacterData.NAME);
+        final var snapshot = assertSuccess(new DefineProfession(forLoadingSnapshot, forStoringSnapshot, forLoadingProfession)
+                .named(ProfessionName.WARRIOR)
+                .toCharacterNamed(DefaultCharacterData.NAME));
 
-        assertFailureCause(result, new SupraCause.RuleViolation("prerequisite.unfulfilled", "impossible.to.become.ELF_ADVENTURER"));
+        assertThat(snapshot.profession()).isEqualTo(ProfessionFixture.get(ProfessionName.WARRIOR));
+        assertThat(snapshot.race().name()).isEqualTo(RaceName.UNDEFINED);
+        assertThat(snapshot.investedPoints()).isEmpty();
+        assertThat(snapshot.pointsLeft()).isEqualTo(6);
+    }
+
+    @Test
+    @DisplayName("Accept a profession with characteristics to reach when no race is defined")
+    void acceptAProfessionWithPrerequisitesWhenNoRaceIsDefined() {
+        final ForLoadingSnapshot forLoadingSnapshot = _ -> Result.success(Option.some(SnapshotFixture.getDefaultOne()));
+
+        final var snapshot = assertSuccess(new DefineProfession(forLoadingSnapshot, forStoringSnapshot, forLoadingProfession)
+                .named(ProfessionName.WARRIOR)
+                .toCharacterNamed(DefaultCharacterData.NAME));
+
+        assertThat(snapshot.profession()).isEqualTo(ProfessionFixture.get(ProfessionName.WARRIOR));
     }
 
     @Test

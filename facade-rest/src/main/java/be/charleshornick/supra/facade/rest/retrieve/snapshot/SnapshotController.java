@@ -29,7 +29,7 @@ final class SnapshotController {
         return this.bus.executeQuery(new GetLatestSnapshotQuery(characterName))
                 .fold(
                         ResultResponseMapper::toError,
-                        snapshot -> ResponseEntity.of(snapshot.toOptional())
+                        snapshot -> snapshot.fold(() -> ResponseEntity.noContent().build(), ResponseEntity::ok)
                 );
     }
 }

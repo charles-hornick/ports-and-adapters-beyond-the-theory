@@ -51,6 +51,13 @@ public interface SnapshotFixture {
                 .getForAction(Action.ADD_POINT_TO_CHARACTERISTIC);
     }
 
+    static Snapshot getWithProfessionAndInvestedPointIn(final RaceName raceName, final ProfessionName professionName, final Map<PrimaryCharacteristicName, Integer> points) {
+        return SnapshotBuilder
+                .basedOnPreviousSnapshot(getWithRaceAndInvestedPointIn(raceName, points))
+                .updateProfessionWith(ProfessionFixture.get(professionName))
+                .getForAction(Action.DEFINE_PROFESSION);
+    }
+
     static Snapshot getHumanWarrior() {
         final var race = RaceFixture.get(RaceName.HUMAN);
 

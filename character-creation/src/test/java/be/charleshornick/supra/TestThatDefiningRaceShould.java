@@ -10,6 +10,7 @@ import be.charleshornick.supra.fixture.RaceFixture;
 import be.charleshornick.supra.fixture.SnapshotFixture;
 import be.charleshornick.supra.chargen.state.snapshot.Action;
 import be.charleshornick.supra.chargen.state.SnapshotBuilder;
+import be.charleshornick.supra.chargen.characteristic.PrimaryCharacteristicName;
 import be.charleshornick.supra.chargen.profession.ProfessionName;
 import be.charleshornick.supra.chargen.race.RaceName;
 import org.junit.jupiter.api.DisplayName;
@@ -22,6 +23,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.pragmatica.lang.Option;
 import org.pragmatica.lang.Result;
 
+import java.util.Map;
 import java.util.stream.Stream;
 
 import static be.charleshornick.supra.assertion.ResultAssertion.*;
@@ -103,6 +105,59 @@ class TestThatDefiningRaceShould {
                 .getForAction(Action.DEFINE_RACE);
 
         assertThat(snapshot).isEqualTo(expected);
+    }
+
+    @Test
+    @DisplayName("Reset the already defined profession when the new race no longer reaches its characteristics")
+    void resetAlreadyDefinedProfessionWhenCharacteristicsAreNoLongerReached() {
+        // Human warrior: constitution 8 + 4 = 12. Half-elf: 7 + 4 = 11, for 12 required.
+        final var baseSnapshot = SnapshotFixture.getWithProfessionAndInvestedPointIn(
+                RaceName.HUMAN,
+                ProfessionName.WARRIOR,
+                Map.of(
+                        PrimaryCharacteristicName.COURAGE, 5,
+                        PrimaryCharacteristicName.WILLPOWER, 2,
+                        PrimaryCharacteristicName.CHARISMA, 2,
+                        PrimaryCharacteristicName.CONSTITUTION, 4,
+                        PrimaryCharacteristicName.STRENGTH, 5
+                )
+        );
+        final ForLoadingSnapshot forLoadingSnapshot = _ -> Result.success(Option.some(baseSnapshot));
+
+        final var result = new DefineRace(forLoadingSnapshot, this.forStoringSnapshot, this.forLoadingRace)
+                .named(RaceName.HALF_ELF)
+                .toCharacterNamed(DefaultCharacterData.NAME);
+
+        final var snapshot = assertSuccess(result);
+
+        assertThat(snapshot.race().name()).isEqualTo(RaceName.HALF_ELF);
+        assertThat(snapshot.profession().name()).isEqualTo(ProfessionName.UNDEFINED);
+        assertThat(snapshot.pointsLeft()).isEqualTo(10);
+    }
+
+    @Test
+    @DisplayName("Keep the already defined profession when the new race still reaches its characteristics")
+    void keepAlreadyDefinedProfessionWhenCharacteristicsAreStillReached() {
+        final var baseSnapshot = SnapshotFixture.getWithProfessionAndInvestedPointIn(
+                RaceName.HUMAN,
+                ProfessionName.COMBAT_MERCENARY,
+                Map.of(
+                        PrimaryCharacteristicName.COURAGE, 4,
+                        PrimaryCharacteristicName.WILLPOWER, 2,
+                        PrimaryCharacteristicName.CONSTITUTION, 4,
+                        PrimaryCharacteristicName.STRENGTH, 5
+                )
+        );
+        final ForLoadingSnapshot forLoadingSnapshot = _ -> Result.success(Option.some(baseSnapshot));
+
+        final var result = new DefineRace(forLoadingSnapshot, this.forStoringSnapshot, this.forLoadingRace)
+                .named(RaceName.DWARF)
+                .toCharacterNamed(DefaultCharacterData.NAME);
+
+        final var snapshot = assertSuccess(result);
+
+        assertThat(snapshot.profession().name()).isEqualTo(ProfessionName.COMBAT_MERCENARY);
+        assertThat(snapshot.pointsLeft()).isEqualTo(2);
     }
 
     @Test

@@ -161,6 +161,48 @@ class TestThatDefiningRaceShould {
     }
 
     @Test
+    @DisplayName("Erase the points above the limit of a characteristic when leaving a high race")
+    void erasePointsAboveTheLimitOfACharacteristic() {
+        final var investedPoints = this.leaveHighHumanForHumanWith(Map.of(
+                PrimaryCharacteristicName.STRENGTH, 7,
+                PrimaryCharacteristicName.COURAGE, 3
+        ));
+
+        assertThat(investedPoints).isEqualTo(Map.of(
+                PrimaryCharacteristicName.STRENGTH, 5,
+                PrimaryCharacteristicName.COURAGE, 3
+        ));
+    }
+
+    @Test
+    @DisplayName("Erase the points above the limit of a category, from its highest characteristic first")
+    void erasePointsAboveTheLimitOfACategory() {
+        // 5 per characteristic leaves 5 + 4 + 1 = 10, for 9 allowed in the category.
+        final var investedPoints = this.leaveHighHumanForHumanWith(Map.of(
+                PrimaryCharacteristicName.PERCEPTION, 7,
+                PrimaryCharacteristicName.DEXTERITY, 4,
+                PrimaryCharacteristicName.STRENGTH, 1
+        ));
+
+        assertThat(investedPoints).isEqualTo(Map.of(
+                PrimaryCharacteristicName.PERCEPTION, 4,
+                PrimaryCharacteristicName.DEXTERITY, 4,
+                PrimaryCharacteristicName.STRENGTH, 1
+        ));
+    }
+
+    private Map<PrimaryCharacteristicName, Integer> leaveHighHumanForHumanWith(final Map<PrimaryCharacteristicName, Integer> points) {
+        final ForLoadingSnapshot forLoadingSnapshot = _ -> Result.success(Option.some(
+                SnapshotFixture.getWithRaceAndInvestedPointIn(RaceName.HIGH_HUMAN, points)
+        ));
+
+        return assertSuccess(new DefineRace(forLoadingSnapshot, this.forStoringSnapshot, this.forLoadingRace)
+                .named(RaceName.HUMAN)
+                .toCharacterNamed(DefaultCharacterData.NAME))
+                .investedPoints();
+    }
+
+    @Test
     @DisplayName("Successfully change from one race to another")
     void successfullyChangeFromOneRaceToAnother() {
         final ForLoadingSnapshot forLoadingSnapshot = _ -> Result.success(Option.some(SnapshotFixture.getWithRace(RaceName.DWARF)));

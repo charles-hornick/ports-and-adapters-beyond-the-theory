@@ -168,11 +168,14 @@ class TestThatDefiningProfessionShould {
     @Test
     @DisplayName("succeed when there is no more creation point available")
     void succeedWhenThereIsNoMoreCreationPointAvailable() {
-        final ForLoadingSnapshot forLoadingSnapshot = _ -> Result.success(Option.some(SnapshotFixture.DwarfKraenWarrior()));
+        final ForLoadingSnapshot forLoadingSnapshot = _ -> Result.success(Option.some(SnapshotFixture.dwarfKraenWarrior()));
 
         new DefineProfession(forLoadingSnapshot, forStoringSnapshot, forLoadingProfession)
-                .named(ProfessionName.ADVENTURER)
+                .named(ProfessionName.COMBAT_MERCENARY)
                 .toCharacterNamed(DefaultCharacterData.NAME)
-                .onSuccess(snapshot -> assertThat(snapshot.profession()).isEqualTo(ProfessionFixture.adventurer()));
+                .fold(
+                        cause -> { throw new AssertionError("Should succeed defining Warrior" + cause.message()); },
+                        snapshot -> assertThat(snapshot.profession()).isEqualTo(ProfessionFixture.combatMercenary())
+                );
     }
 }

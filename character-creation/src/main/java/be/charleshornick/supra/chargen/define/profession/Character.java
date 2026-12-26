@@ -31,8 +31,7 @@ class Character implements Recorder {
 
     public Result<Character> defineProfession(final Profession profession) {
         final var remainingCreationPoints = CreationPoint.beginning()
-                .addNewConsumer(this.race)
-                .addNewConsumer(profession);
+                .addNewConsumer(this.race);
 
         if (remainingCreationPoints.hasEnoughCreationToAdd(profession)) {
             return profession

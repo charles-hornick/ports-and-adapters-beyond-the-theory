@@ -91,7 +91,7 @@ public interface SnapshotFixture {
                 .getForAction(Action.DEFINE_PROFESSION);
     }
 
-    static Snapshot DwarfKraenWarrior() {
+    static Snapshot dwarfKraenWarrior() {
         final var race = RaceFixture.gnome();
 
         final var snapshotWithRace = SnapshotBuilder
@@ -103,9 +103,10 @@ public interface SnapshotFixture {
                 .basedOnPreviousSnapshot(snapshotWithRace)
                 .updateInvestedPointsWith(InvestedPoint.with(
                         Map.of(
-                                PrimaryCharacteristicName.COURAGE, 5,
+                                PrimaryCharacteristicName.COURAGE, 3,
+                                PrimaryCharacteristicName.WILLPOWER, 2,
                                 PrimaryCharacteristicName.CONSTITUTION, 5,
-                                PrimaryCharacteristicName.STRENGTH, 6
+                                PrimaryCharacteristicName.STRENGTH, 5
                         ),
                         race
                 ))

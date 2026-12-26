@@ -21,6 +21,7 @@
 - Only `bootstrap` knows which adapters are combined, so transactions are decided there. Never use `@Transactional`, and never add a `TransactionManager` port.
 - Each primary adapter owns its commands. `facade-batch` never reuses those of `facade-rest`.
 - The 12 creation points are a starting capital, not a spending limit. The balance can be negative during the creation: it is checked once, when the character is completed (not implemented yet). Do not add a guard per choice.
+- The characteristics that a profession requires are not checked during the creation either: points can be invested later, and a talent can waive them.
 - Between a race and a profession that exclude each other, the last choice wins and removes the other. This is not an error.
 - The application's `module-info.java` contains no `exports ... to` and no `opens`.
 

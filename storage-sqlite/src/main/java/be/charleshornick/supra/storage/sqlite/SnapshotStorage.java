@@ -105,7 +105,7 @@ class SnapshotStorage implements ForStoringSnapshot, ForLoadingSnapshot, ForGett
                         .param("name", name)
                         .query(this::mapRow)
                         .optional(),
-                e -> new SupraCause.Technical("snapshot.store.unexpected.error", e)
+                e -> (e instanceof MappingException me) ? me.cause() : new SupraCause.Technical("snapshot.store.unexpected.error", e)
         ).map(Option::from);
     }
 
@@ -199,7 +199,7 @@ class SnapshotStorage implements ForStoringSnapshot, ForLoadingSnapshot, ForGett
                     this.jdbc.sql("INSERT INTO characters (name) VALUES (:name)")
                             .param("name", name)
                             .update();
-                    return Unit.toUnit(null);
+                    return Unit.unit();
                 },
                 SnapshotStorage::toCause
         );

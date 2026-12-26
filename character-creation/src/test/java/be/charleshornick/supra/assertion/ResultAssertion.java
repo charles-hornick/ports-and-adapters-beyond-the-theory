@@ -1,7 +1,6 @@
 package be.charleshornick.supra.assertion;
 
 import be.charleshornick.supra.chargen.fault.SupraCause;
-import org.jspecify.annotations.NonNull;
 import org.pragmatica.lang.Cause;
 import org.pragmatica.lang.Result;
 
@@ -51,23 +50,25 @@ public final class ResultAssertion {
                 .orElseThrow(() -> new AssertionError("expected a technical failure but got: " + cause.message()));
     }
 
+    /** The failure carries exactly the expected cause, and nothing else. */
     public static void assertFailureCause(final Result<?> result, final Cause expected) {
-        final var cause = assertFailureOfType(result, expected.getClass());
-        assertThat(cause.message()).contains(expected.message());
+        assertThat(assertFailureOfType(result, expected.getClass())).isEqualTo(expected);
     }
 
+    /** The failure carries exactly one cause, of the expected type. */
     public static <C extends Cause> C assertFailureOfType(final Result<?> result, final Class<C> type) {
-        final var cause = assertFailure(result);
+        final var causes = assertFailure(result).stream().toList();
 
-        return cause.stream()
-                .filter(type::isInstance)
-                .map(type::cast)
-                .findFirst()
-                .orElseThrow(() -> new AssertionError(
-                        "expected failure containing %s but got: %s".formatted(
-                                type.getSimpleName(),
-                                cause.message()
-                        )
-                ));
+        if (causes.size() != 1 || !type.isInstance(causes.getFirst())) {
+            throw new AssertionError("expected only one %s but got: %s".formatted(type.getSimpleName(), causes));
+        }
+        return type.cast(causes.getFirst());
+    }
+
+    /** The failure carries the expected cause, possibly among others. */
+    public static void assertFailureContaining(final Result<?> result, final Cause expected) {
+        assertThat(assertFailure(result).stream().toList().contains(expected))
+                .as("failure containing %s", expected)
+                .isTrue();
     }
 }

@@ -1,3 +1,9 @@
+# This branch is a counter-example
+
+- It shows the problem that article 4 solves. In the creation of a character, exceptions cross the ports on purpose, in the application, the storage, the REST facade and the batch. Do not fix this.
+- Everywhere else, the rules below apply.
+- Do not add behaviour here. Fixes come from `article/4-no-exception`.
+
 # Commands
 
 - Requires JDK 25 (`JAVA_HOME` must point to it).

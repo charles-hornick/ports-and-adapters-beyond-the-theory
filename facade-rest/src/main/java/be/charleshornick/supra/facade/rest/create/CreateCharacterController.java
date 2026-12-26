@@ -1,9 +1,6 @@
 package be.charleshornick.supra.facade.rest.create;
 
-import be.charleshornick.supra.facade.rest.ResultResponseMapper;
-import be.charleshornick.supra.chargen.fault.SupraCause;
 import be.charleshornick.supra.lib.cqs.core.Bus;
-import org.pragmatica.lang.Option;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -24,14 +21,10 @@ final class CreateCharacterController {
     }
 
     @PostMapping
-    ResponseEntity<String> createCharacter(@RequestBody(required = false) final CreateCharacterCommand command) {
-        return Option.option(command)
-                .toResult(new SupraCause.InvalidInput("body", "empty"))
-                .flatMap(this.bus::executeCommand)
-                .fold(
-                    ResultResponseMapper::toError,
-                    _ -> ResponseEntity.created(buildUri("/{name}", command.characterName())).build()
-                );
+    ResponseEntity<String> createCharacter(@RequestBody final CreateCharacterCommand command) {
+        this.bus.executeCommand(command);
+
+        return ResponseEntity.created(buildUri("/{name}", command.characterName())).build();
     }
 
     private static URI buildUri(final String path, final String characterName) {

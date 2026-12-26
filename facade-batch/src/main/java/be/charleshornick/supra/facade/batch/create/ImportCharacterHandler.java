@@ -19,9 +19,8 @@ class ImportCharacterHandler implements CommandHandler<ImportCharacterCommand> {
 
     @Override
     public Result<Unit> handle(final ImportCharacterCommand command) {
-        return this.createCharacter
-                .named(command.characterName())
-                .mapToUnit();
+        this.createCharacter.named(command.characterName());
+        return Result.unitResult();
     }
 
     @Override

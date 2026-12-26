@@ -4,6 +4,7 @@ import be.charleshornick.supra.chargen.ForStoringSnapshot;
 import be.charleshornick.supra.chargen.characteristic.PrimaryCharacteristicName;
 import be.charleshornick.supra.chargen.create.ForRegisteringName;
 import be.charleshornick.supra.chargen.define.ForLoadingSnapshot;
+import be.charleshornick.supra.chargen.fault.CharacterAlreadyExistsException;
 import be.charleshornick.supra.chargen.fault.SupraCause;
 import be.charleshornick.supra.chargen.profession.Profession;
 import be.charleshornick.supra.chargen.profession.ProfessionName;
@@ -19,7 +20,6 @@ import org.jspecify.annotations.NonNull;
 import org.pragmatica.lang.Option;
 import org.pragmatica.lang.Result;
 import jakarta.inject.Named;
-import org.pragmatica.lang.Unit;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.sqlite.SQLiteErrorCode;
 import org.sqlite.SQLiteException;
@@ -39,10 +39,11 @@ class SnapshotStorage implements ForStoringSnapshot, ForLoadingSnapshot, ForGett
         VALUES (:name, :version, :action, :raceName, :professionName, :investedPoints)
         """;
     private static final String SELECT_ORDERED_SNAPSHOTS = """
-        SELECT *
-        FROM snapshots
-        WHERE character_name = :name
-        ORDER BY version DESC
+        SELECT c.name, s.*
+        FROM characters c
+        LEFT JOIN snapshots s ON s.character_name = c.name
+        WHERE c.name = :name
+        ORDER BY s.version DESC
         """;
     private static final String SELECT_LATEST_SNAPSHOT = SELECT_ORDERED_SNAPSHOTS + " LIMIT 1";
 
@@ -119,7 +120,15 @@ class SnapshotStorage implements ForStoringSnapshot, ForLoadingSnapshot, ForGett
         );
     }
 
+    /**
+     * A character is registered with its first snapshot, in the same transaction. A row without snapshot is not
+     * an absence, it is an inconsistent database.
+     */
     private Snapshot mapRow(final ResultSet rs, final int rowNum) throws SQLException {
+        if (rs.getString("character_name") == null) {
+            throw new MappingException(new SupraCause.Technical("character.without.snapshot." + rs.getString("name"), null));
+        }
+
         return Result.all(
                         this.deserialize(rs.getString("invested_points")),
                         this.getRaceFromName(rs.getString("race_name")),
@@ -190,22 +199,17 @@ class SnapshotStorage implements ForStoringSnapshot, ForLoadingSnapshot, ForGett
     }
 
     @Override
-    public Result<Unit> register(final String name) {
-        return Result.tryOf(
-                () -> {
-                    this.jdbc.sql("INSERT INTO characters (name) VALUES (:name)")
-                            .param("name", name)
-                            .update();
-                    return Unit.unit();
-                },
-                SnapshotStorage::toCause
-        );
-    }
-
-    private static SupraCause toCause(final Throwable e) {
-        return isConstraintViolation(e)
-                ? new SupraCause.Conflict("character", "name.already.exists")
-                : new SupraCause.Technical("character.store.failed", e);
+    public void register(final String name) {
+        try {
+            this.jdbc.sql("INSERT INTO characters (name) VALUES (:name)")
+                    .param("name", name)
+                    .update();
+        } catch (final RuntimeException e) {
+            if (isConstraintViolation(e)) {
+                throw new CharacterAlreadyExistsException(name, e);
+            }
+            throw e;
+        }
     }
 
     private static boolean isConstraintViolation(final Throwable e) {

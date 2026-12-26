@@ -35,6 +35,9 @@ class TestThatDefiningProfessionShould {
             PrimaryCharacteristicName.STRENGTH, 5
     );
 
+    /** Nothing can be stored: a success proves that nothing had to be. */
+    private static final ForStoringSnapshot UNAVAILABLE_STORAGE = _ -> Result.failure(new SupraCause.Technical("character.store.failed", null));
+
     private final ForStoringSnapshot forStoringSnapshot = Result::success;
     private final ForLoadingProfession forLoadingProfession = name -> Option.option(ProfessionFixture.get(name));
 
@@ -95,6 +98,18 @@ class TestThatDefiningProfessionShould {
                 .toCharacterNamed(DefaultCharacterData.NAME));
 
         assertThat(snapshot.profession()).isEqualTo(ProfessionFixture.get(ProfessionName.WARRIOR));
+    }
+
+    @Test
+    @DisplayName("Change nothing when the character already has this profession")
+    void changeNothingWhenTheCharacterAlreadyHasThisProfession() {
+        final var current = SnapshotFixture.getHumanWarrior();
+
+        final var result = new DefineProfession(_ -> Result.success(Option.some(current)), UNAVAILABLE_STORAGE, forLoadingProfession)
+                .named(ProfessionName.WARRIOR)
+                .toCharacterNamed(DefaultCharacterData.NAME);
+
+        assertThat(assertSuccess(result)).isEqualTo(current);
     }
 
     @Test

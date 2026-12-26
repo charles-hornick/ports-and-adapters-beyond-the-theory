@@ -35,9 +35,7 @@ final class DefineRaceStep implements ToCharacter {
 
         return Result.all(character, race)
                 .id()
-                .flatMap(this::applyRace)
-                .map(Character::doSnapshot)
-                .flatMap(this.forStoringSnapshot::store);
+                .flatMap(this::applyRace);
     }
 
     private Result<Snapshot> getSnapshot(final String characterName) {
@@ -56,10 +54,18 @@ final class DefineRaceStep implements ToCharacter {
                 .toResult(new SupraCause.InvalidInput("race", "does.not.exist"));
     }
 
-    private Result<Character> applyRace(final Tuple.Tuple2<Snapshot, Race> data) {
+    /** Defining the same race again changes nothing, so there is nothing to store. */
+    private Result<Snapshot> applyRace(final Tuple.Tuple2<Snapshot, Race> data) {
         final var snapshot = data.first();
         final var race = data.last();
 
-        return Character.load(snapshot).defineRace(race);
+        if (snapshot.race().name() == race.name()) {
+            return Result.success(snapshot);
+        }
+
+        return Character.load(snapshot)
+                .defineRace(race)
+                .map(Character::doSnapshot)
+                .flatMap(this.forStoringSnapshot::store);
     }
 }

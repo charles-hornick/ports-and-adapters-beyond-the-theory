@@ -36,8 +36,8 @@ import java.util.Map;
 class SnapshotStorage implements ForStoringSnapshot, ForLoadingSnapshot, ForGettingSnapshot, ForRegisteringName {
 
     private static final String INSERT_SNAPSHOT_QUERY = """
-        INSERT INTO snapshots (character_name, version, shot_at, action, race_name, profession_name, invested_points)
-        VALUES (:name, :version, :shotAt, :action, :raceName, :professionName, :investedPoints)
+        INSERT INTO snapshots (character_name, version, action, race_name, profession_name, invested_points)
+        VALUES (:name, :version, :action, :raceName, :professionName, :investedPoints)
         """;
     private static final String SELECT_ORDERED_SNAPSHOTS = """
         SELECT *
@@ -77,7 +77,6 @@ class SnapshotStorage implements ForStoringSnapshot, ForLoadingSnapshot, ForGett
                     this.jdbc.sql(INSERT_SNAPSHOT_QUERY)
                             .param("name", snapshot.name())
                             .param("version", snapshot.version())
-                            .param("shotAt", snapshot.shotAt().toString())
                             .param("action", snapshot.action().name())
                             .param("raceName", snapshot.race().name().name())
                             .param("professionName", snapshot.profession().name().name())
@@ -169,7 +168,6 @@ class SnapshotStorage implements ForStoringSnapshot, ForLoadingSnapshot, ForGett
                         rs.getInt("version"),
                         rs.getString("character_name"),
                         Action.valueOf(rs.getString("action")),
-                        LocalDateTime.parse(rs.getString("shot_at")),
                         race,
                         profession,
                         investedPoints

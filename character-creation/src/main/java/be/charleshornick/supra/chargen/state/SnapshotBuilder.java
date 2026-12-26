@@ -6,7 +6,6 @@ import be.charleshornick.supra.chargen.profession.Profession;
 import be.charleshornick.supra.chargen.race.Race;
 import be.charleshornick.supra.chargen.state.snapshot.Action;
 
-import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -32,7 +31,6 @@ public class SnapshotBuilder {
                 1,
                 name,
                 Action.CREATE_CHARACTER,
-                LocalDateTime.now(),
                 race,
                 Profession.undefined(),
                 new HashMap<>()
@@ -63,7 +61,6 @@ public class SnapshotBuilder {
                 this.version,
                 this.name,
                 action,
-                LocalDateTime.now(),
                 this.race,
                 this.profession,
                 this.investedPoints

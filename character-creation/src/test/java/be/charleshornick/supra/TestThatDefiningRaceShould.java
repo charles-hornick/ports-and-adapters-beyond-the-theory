@@ -32,6 +32,9 @@ import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 @DisplayName("Defining a race should")
 class TestThatDefiningRaceShould {
 
+    /** Nothing can be stored: a success proves that nothing had to be. */
+    private static final ForStoringSnapshot UNAVAILABLE_STORAGE = _ -> Result.failure(new SupraCause.Technical("character.store.failed", null));
+
     private final ForStoringSnapshot forStoringSnapshot = Result::success;
     private final ForLoadingRace forLoadingRace = name -> Option.option(RaceFixture.get(name));
 
@@ -189,6 +192,18 @@ class TestThatDefiningRaceShould {
                 .getForAction(Action.DEFINE_RACE);
 
         assertThat(snapshot).isEqualTo(expected);
+    }
+
+    @Test
+    @DisplayName("Change nothing when the character already has this race")
+    void changeNothingWhenTheCharacterAlreadyHasThisRace() {
+        final var current = SnapshotFixture.getWithRace(RaceName.DWARF);
+
+        final var result = new DefineRace(_ -> Result.success(Option.some(current)), UNAVAILABLE_STORAGE, this.forLoadingRace)
+                .named(RaceName.DWARF)
+                .toCharacterNamed(DefaultCharacterData.NAME);
+
+        assertThat(assertSuccess(result)).isEqualTo(current);
     }
 
     @ParameterizedTest(name = "{index} > Defining {0} should leave {1} creation points")

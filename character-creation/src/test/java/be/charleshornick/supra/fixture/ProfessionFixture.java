@@ -23,7 +23,8 @@ public interface ProfessionFixture {
             case WARRIOR -> warrior();
             case KNIGHT -> chevalier();
             case COMBAT_MERCENARY -> combatMercenary();
-            default -> Profession.undefined();
+            case UNDEFINED -> Profession.undefined();
+            default -> throw new IllegalArgumentException("Unmanaged profession named: "+ name);
         };
     }
 

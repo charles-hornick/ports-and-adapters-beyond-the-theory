@@ -4,10 +4,10 @@ import be.charleshornick.supra.chargen.fault.SupraCause;
 import org.pragmatica.lang.Cause;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
-import static org.springframework.http.HttpStatus.CONFLICT;
-import static org.springframework.http.HttpStatus.NOT_FOUND;
+import java.util.stream.Collectors;
 
 public final class ResultResponseMapper {
     private static final Logger log = LoggerFactory.getLogger(ResultResponseMapper.class);
@@ -15,17 +15,43 @@ public final class ResultResponseMapper {
     private ResultResponseMapper() {
     }
 
+    /**
+     * {@code Result.all} wraps its failures in a composite, even when there is only one: the causes are unwrapped first.
+     * The first cause gives the status, unless one of them is a defect.
+     */
     public static ResponseEntity<String> toError(final Cause cause) {
+        final var causes = cause.stream().toList();
+        causes.forEach(ResultResponseMapper::logDefect);
+
+        final var statuses = causes.stream().map(ResultResponseMapper::toStatus).toList();
+        if (statuses.contains(HttpStatus.INTERNAL_SERVER_ERROR)) {
+            return ResponseEntity.internalServerError().body("internal.error");
+        }
+
+        return ResponseEntity
+                .status(statuses.getFirst())
+                .body(causes.stream().map(Cause::message).collect(Collectors.joining(", ")));
+    }
+
+    private static HttpStatus toStatus(final Cause cause) {
+        return (cause instanceof final SupraCause supraCause) ? toStatus(supraCause) : HttpStatus.INTERNAL_SERVER_ERROR;
+    }
+
+    private static HttpStatus toStatus(final SupraCause cause) {
         return switch (cause) {
-            case SupraCause.RuleViolation c -> ResponseEntity.unprocessableContent().body(c.message());
-            case SupraCause.InvalidInput c  -> ResponseEntity.badRequest().body(c.message());
-            case SupraCause.NotFound c      -> ResponseEntity.status(NOT_FOUND).body(c.message());
-            case SupraCause.Conflict c      -> ResponseEntity.status(CONFLICT).body(c.message());
-            case SupraCause.Technical c     -> {
-                log.error("Technical failure: {}", c.message(), c.origin());
-                yield ResponseEntity.internalServerError().body("internal.error");
-            }
-            default                         -> ResponseEntity.internalServerError().body("internal.error");
+            case SupraCause.RuleViolation _ -> HttpStatus.UNPROCESSABLE_CONTENT;
+            case SupraCause.InvalidInput _  -> HttpStatus.BAD_REQUEST;
+            case SupraCause.NotFound _      -> HttpStatus.NOT_FOUND;
+            case SupraCause.Conflict _      -> HttpStatus.CONFLICT;
+            case SupraCause.Technical _     -> HttpStatus.INTERNAL_SERVER_ERROR;
         };
+    }
+
+    private static void logDefect(final Cause cause) {
+        if (cause instanceof final SupraCause.Technical defect) {
+            log.error("Technical failure: {}", defect.message(), defect.origin());
+        } else if (!(cause instanceof SupraCause)) {
+            log.error("Undeclared cause: {}", cause.message());
+        }
     }
 }

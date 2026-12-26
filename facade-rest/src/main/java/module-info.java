@@ -13,6 +13,7 @@ module be.charleshornick.supra.facade.rest {
     requires tools.jackson.databind;
     requires static org.jspecify;
 
+    opens be.charleshornick.supra.facade.rest to spring.core, spring.beans;
     opens be.charleshornick.supra.facade.rest.create to spring.core, spring.beans, tools.jackson.databind;
     opens be.charleshornick.supra.facade.rest.define to spring.core, spring.beans;
     opens be.charleshornick.supra.facade.rest.define.race to spring.core, spring.beans, tools.jackson.databind;

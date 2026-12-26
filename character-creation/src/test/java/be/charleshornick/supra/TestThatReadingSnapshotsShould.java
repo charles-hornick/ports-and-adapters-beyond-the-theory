@@ -15,12 +15,6 @@ import java.util.List;
 
 import static be.charleshornick.supra.assertion.ResultAssertion.assertFailureCause;
 
-/**
- * Reading snapshots should
- * <ul>
- *     <li>failed when the character does not exist -> SupraCause.NotFound</li>
- * </ul>
- */
 @DisplayName("Reading snapshots should")
 class TestThatReadingSnapshotsShould {
 

@@ -29,24 +29,6 @@ import java.util.stream.Stream;
 import static be.charleshornick.supra.assertion.ResultAssertion.*;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 
-/**
- * Defining a race should
- * <ul>
- *     <li>failed when the character does not exist -> SupraCause.NotFound</li>
- *     <li>failed when the race does not exist -> SupraCause.InvalidInput</li>
- *     <li>failed when the requested race is UNDEFINED -> SupraCause.InvalidInput</li>
- *     <li>failed when saving the snapshot fails -> SupraCause.Technical</li>
- * </ul>
- * <ul>
- *     <li>keep the character snapshot unchanged when the same race is already set</li>
- *     <li>succeeded when no profession is already defined</li>
- *     <li>succeeded replacing the race by another one</li>
- *     <li>keep profession when the race is not forbidden</li>
- *     <li>remove profession when the race is forbidden</li>
- *     <li>keep profession when its characteristics are not reached (checked at the end of the creation)</li>
- *     <li>consume the correct amount of creation points</li>
- * </ul>
- */
 @DisplayName("Defining a race should")
 class TestThatDefiningRaceShould {
 

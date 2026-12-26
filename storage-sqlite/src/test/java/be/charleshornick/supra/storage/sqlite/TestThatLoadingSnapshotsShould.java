@@ -22,14 +22,6 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * Loading snapshots should
- * <ul>
- *     <li>find nothing when the character does not exist: the application decides what it means</li>
- *     <li>failed when the character exists without any snapshot -> SupraCause.Technical</li>
- *     <li>return the snapshots, the latest first</li>
- * </ul>
- */
 @DisplayName("Loading snapshots should")
 class TestThatLoadingSnapshotsShould {
 

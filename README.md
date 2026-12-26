@@ -130,9 +130,13 @@ No Spring. No framework. No annotations in the application.
 ## Run
 
 ```bash
-cd bootstrap
-mvn compile exec:java -Dexec.mainClass="be.charleshornick.supra.bootstrap.Application"
+mvn verify
+java -jar bootstrap/target/character-creation.jar
 ```
+
+Add `--spring.profiles.active=sqlite,batch` to also run the batch import. Requests to replay are in `facade-rest/http/example.http`.
+
+> A `supra.db` file created before `shotAt` left the application makes every write fail with a 500. Delete it: the schema is recreated at startup.
 
 ## Series overview
 

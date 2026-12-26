@@ -3,7 +3,7 @@ package be.charleshornick.supra.chargen.state;
 import java.util.Objects;
 
 public class CreationPoint {
-    private static final int base = 12;
+    private static final int max = 12;
     private final int consumed;
 
     private CreationPoint(final int consumed) {
@@ -20,12 +20,17 @@ public class CreationPoint {
                 : this;
     }
 
-    public boolean hasEnoughCreationToAdd(final CreationPointConsumer consumerToAdd) {
-        return (base - this.consumed - consumerToAdd.getCostInCreationPoint()) >= 0;
+    /** Can be negative during the creation: flaws and equipment give points back. */
+    public int getPointsLeft() {
+        return max - consumed;
     }
 
-    public int getPointsLeft() {
-        return base - consumed;
+    public int getPointsUsed() {
+        return consumed;
+    }
+
+    public int getPointsMax() {
+        return max;
     }
 
     @Override

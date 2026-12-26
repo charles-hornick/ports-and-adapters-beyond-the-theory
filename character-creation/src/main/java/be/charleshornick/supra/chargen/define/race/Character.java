@@ -1,5 +1,6 @@
 package be.charleshornick.supra.chargen.define.race;
 
+import be.charleshornick.supra.chargen.state.InvestedPoint;
 import be.charleshornick.supra.chargen.state.Recorder;
 import be.charleshornick.supra.chargen.state.snapshot.Action;
 import be.charleshornick.supra.chargen.state.snapshot.Snapshot;
@@ -13,19 +14,24 @@ class Character implements Recorder {
     private final Snapshot snapshot;
     private Race race;
     private Profession profession;
+    private InvestedPoint investedPoint;
 
     private Character(final Snapshot snapshot) {
         this.snapshot = snapshot;
         this.race = snapshot.race();
         this.profession = snapshot.profession();
+        this.investedPoint = InvestedPoint.with(snapshot.investedPoints(), snapshot.race());
     }
 
     static Character load(final Snapshot snapshot) {
         return new Character(snapshot);
     }
 
+    /** The last choice wins: a race that the profession forbids removes the profession. */
     Result<Character> defineRace(final Race race) {
-        if (this.profession.isRaceForbidden(race)) {
+        this.investedPoint = this.investedPoint.adaptedTo(race);
+
+        if (!this.profession.isAllowedFor(race)) {
             this.profession = Profession.undefined();
         }
 
@@ -40,6 +46,7 @@ class Character implements Recorder {
                 .basedOnPreviousSnapshot(this.snapshot)
                 .updateRaceWith(this.race)
                 .updateProfessionWith(this.profession)
+                .updateInvestedPointsWith(this.investedPoint)
                 .getForAction(Action.DEFINE_RACE);
     }
 }

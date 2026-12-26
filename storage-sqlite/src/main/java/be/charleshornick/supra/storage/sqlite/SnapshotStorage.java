@@ -28,7 +28,6 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -36,14 +35,15 @@ import java.util.Map;
 class SnapshotStorage implements ForStoringSnapshot, ForLoadingSnapshot, ForGettingSnapshot, ForRegisteringName {
 
     private static final String INSERT_SNAPSHOT_QUERY = """
-        INSERT INTO snapshots (character_name, version, shot_at, action, race_name, profession_name, invested_points)
-        VALUES (:name, :version, :shotAt, :action, :raceName, :professionName, :investedPoints)
+        INSERT INTO snapshots (character_name, version, action, race_name, profession_name, invested_points)
+        VALUES (:name, :version, :action, :raceName, :professionName, :investedPoints)
         """;
     private static final String SELECT_ORDERED_SNAPSHOTS = """
-        SELECT *
-        FROM snapshots
-        WHERE character_name = :name
-        ORDER BY version DESC
+        SELECT c.name, s.*
+        FROM characters c
+        LEFT JOIN snapshots s ON s.character_name = c.name
+        WHERE c.name = :name
+        ORDER BY s.version DESC
         """;
     private static final String SELECT_LATEST_SNAPSHOT = SELECT_ORDERED_SNAPSHOTS + " LIMIT 1";
 
@@ -77,7 +77,6 @@ class SnapshotStorage implements ForStoringSnapshot, ForLoadingSnapshot, ForGett
                     this.jdbc.sql(INSERT_SNAPSHOT_QUERY)
                             .param("name", snapshot.name())
                             .param("version", snapshot.version())
-                            .param("shotAt", snapshot.shotAt().toString())
                             .param("action", snapshot.action().name())
                             .param("raceName", snapshot.race().name().name())
                             .param("professionName", snapshot.profession().name().name())
@@ -105,7 +104,7 @@ class SnapshotStorage implements ForStoringSnapshot, ForLoadingSnapshot, ForGett
                         .param("name", name)
                         .query(this::mapRow)
                         .optional(),
-                e -> new SupraCause.Technical("snapshot.store.unexpected.error", e)
+                e -> (e instanceof MappingException me) ? me.cause() : new SupraCause.Technical("snapshot.store.unexpected.error", e)
         ).map(Option::from);
     }
 
@@ -121,7 +120,15 @@ class SnapshotStorage implements ForStoringSnapshot, ForLoadingSnapshot, ForGett
         );
     }
 
+    /**
+     * A character is registered with its first snapshot, in the same transaction. A row without snapshot is not
+     * an absence, it is an inconsistent database.
+     */
     private Snapshot mapRow(final ResultSet rs, final int rowNum) throws SQLException {
+        if (rs.getString("character_name") == null) {
+            throw new MappingException(new SupraCause.Technical("character.without.snapshot." + rs.getString("name"), null));
+        }
+
         return Result.all(
                         this.deserialize(rs.getString("invested_points")),
                         this.getRaceFromName(rs.getString("race_name")),
@@ -169,7 +176,6 @@ class SnapshotStorage implements ForStoringSnapshot, ForLoadingSnapshot, ForGett
                         rs.getInt("version"),
                         rs.getString("character_name"),
                         Action.valueOf(rs.getString("action")),
-                        LocalDateTime.parse(rs.getString("shot_at")),
                         race,
                         profession,
                         investedPoints
@@ -199,7 +205,7 @@ class SnapshotStorage implements ForStoringSnapshot, ForLoadingSnapshot, ForGett
                     this.jdbc.sql("INSERT INTO characters (name) VALUES (:name)")
                             .param("name", name)
                             .update();
-                    return Unit.toUnit(null);
+                    return Unit.unit();
                 },
                 SnapshotStorage::toCause
         );

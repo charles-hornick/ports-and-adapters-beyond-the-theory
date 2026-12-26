@@ -21,7 +21,8 @@ public interface RaceFixture {
             case HALF_ELF -> halfElf();
             case HIGH_ELF -> highElf();
             case HIGH_HUMAN -> highHuman();
-            default -> Race.undefined();
+            case UNDEFINED -> Race.undefined();
+            default -> throw new IllegalArgumentException("Unsupported race "+ name);
         };
     }
 

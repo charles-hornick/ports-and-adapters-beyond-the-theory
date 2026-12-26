@@ -149,8 +149,6 @@ mvn compile exec:java -Dexec.mainClass="be.charleshornick.supra.bootstrap.Applic
 
 This series exists because [Alistair Cockburn](https://en.wikipedia.org/wiki/Alistair_Cockburn) shared Article 1 and described the approach as *"an amazing use of Hexagonal Architecture."* The architectural decisions in this codebase are grounded in [his original text](https://alistair.cockburn.us/hexagonal-architecture) and in [Hexagonal Architecture Explained](https://www.amazon.com/Hexagonal-Architecture-Explained-architecture-simplifies/dp/B0F5QSH28F) (Cockburn & Garrido de Paz, updated 1st edition, 2025).
 
-Every line of code in this repository was written and tested by hand. No AI-generated code.
-
 ## License
 
 MIT — see [LICENSE](LICENSE).

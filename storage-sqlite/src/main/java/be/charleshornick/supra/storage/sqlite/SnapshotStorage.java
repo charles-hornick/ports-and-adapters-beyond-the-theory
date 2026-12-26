@@ -39,10 +39,11 @@ class SnapshotStorage implements ForStoringSnapshot, ForLoadingSnapshot, ForGett
         VALUES (:name, :version, :action, :raceName, :professionName, :investedPoints)
         """;
     private static final String SELECT_ORDERED_SNAPSHOTS = """
-        SELECT *
-        FROM snapshots
-        WHERE character_name = :name
-        ORDER BY version DESC
+        SELECT c.name, s.*
+        FROM characters c
+        LEFT JOIN snapshots s ON s.character_name = c.name
+        WHERE c.name = :name
+        ORDER BY s.version DESC
         """;
     private static final String SELECT_LATEST_SNAPSHOT = SELECT_ORDERED_SNAPSHOTS + " LIMIT 1";
 
@@ -119,7 +120,15 @@ class SnapshotStorage implements ForStoringSnapshot, ForLoadingSnapshot, ForGett
         );
     }
 
+    /**
+     * A character is registered with its first snapshot, in the same transaction. A row without snapshot is not
+     * an absence, it is an inconsistent database.
+     */
     private Snapshot mapRow(final ResultSet rs, final int rowNum) throws SQLException {
+        if (rs.getString("character_name") == null) {
+            throw new MappingException(new SupraCause.Technical("character.without.snapshot." + rs.getString("name"), null));
+        }
+
         return Result.all(
                         this.deserialize(rs.getString("invested_points")),
                         this.getRaceFromName(rs.getString("race_name")),

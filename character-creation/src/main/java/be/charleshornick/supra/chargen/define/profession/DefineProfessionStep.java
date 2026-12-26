@@ -35,9 +35,7 @@ final class DefineProfessionStep implements ToCharacter {
 
         return Result.all(character, profession)
                 .id()
-                .flatMap(this::applyProfession)
-                .map(be.charleshornick.supra.chargen.define.profession.Character::doSnapshot)
-                .flatMap(this.forStoringSnapshot::store);
+                .flatMap(this::applyProfession);
     }
 
     private Result<Snapshot> getSnapshot(final String characterName) {
@@ -56,10 +54,18 @@ final class DefineProfessionStep implements ToCharacter {
                 .toResult(new SupraCause.InvalidInput("profession", "does.not.exist"));
     }
 
-    private Result<be.charleshornick.supra.chargen.define.profession.Character> applyProfession(final Tuple.Tuple2<Snapshot, Profession> data) {
+    /** Defining the same profession again changes nothing, so there is nothing to store. */
+    private Result<Snapshot> applyProfession(final Tuple.Tuple2<Snapshot, Profession> data) {
         final var snapshot = data.first();
         final var profession = data.last();
 
-        return Character.load(snapshot).defineProfession(profession);
+        if (snapshot.profession().name() == profession.name()) {
+            return Result.success(snapshot);
+        }
+
+        return Character.load(snapshot)
+                .defineProfession(profession)
+                .map(Character::doSnapshot)
+                .flatMap(this.forStoringSnapshot::store);
     }
 }

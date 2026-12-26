@@ -10,6 +10,8 @@ record SnapshotProjection(int version,
                           String race,
                           String profession,
                           Map<PrimaryCharacteristicName, Integer> investedPoints,
+                          int pointsUsed,
+                          int pointsMax,
                           int pointsLeft) {
 
     static SnapshotProjection from(final Snapshot snapshot) {
@@ -19,6 +21,8 @@ record SnapshotProjection(int version,
                 snapshot.race().name().name(),
                 snapshot.profession().name().name(),
                 snapshot.investedPoints(),
+                snapshot.pointsUsed(),
+                snapshot.pointsMax(),
                 snapshot.pointsLeft()
         );
     }

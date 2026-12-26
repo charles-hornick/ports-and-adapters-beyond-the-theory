@@ -51,6 +51,8 @@ class TestThatDefiningProfessionShould {
                 .toCharacterNamed(DefaultCharacterData.NAME));
 
         assertThat(snapshot.profession()).isEqualTo(ProfessionFixture.get(ProfessionName.WARRIOR));
+        assertThat(snapshot.pointsUsed()).isEqualTo(14);
+        assertThat(snapshot.pointsMax()).isEqualTo(12);
         assertThat(snapshot.pointsLeft()).isEqualTo(-2);
     }
 

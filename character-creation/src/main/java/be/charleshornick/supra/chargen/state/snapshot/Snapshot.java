@@ -33,6 +33,14 @@ public record Snapshot(
         return new Snapshot(version, name, action, race, profession, investedPoints, points);
     }
 
+    public int pointsUsed() {
+        return this.creationPoints.getPointsUsed();
+    }
+
+    public int pointsMax() {
+        return this.creationPoints.getPointsMax();
+    }
+
     public int pointsLeft() {
         return this.creationPoints.getPointsLeft();
     }

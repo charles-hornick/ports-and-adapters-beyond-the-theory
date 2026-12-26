@@ -3,7 +3,8 @@
 - Requires JDK 25 (`JAVA_HOME` must point to it).
 - Full check, the only definition of "done": `mvn -B -ntp verify`
 - One test class: `mvn -B -ntp -pl character-creation -Dtest=TestThatDefiningRaceShould test`
-- Run: `java -jar bootstrap/target/bootstrap-0.0.1-SNAPSHOT.jar`. It creates `supra.db` in the current directory, and the batch import runs 2 seconds after startup. Requests to replay are in `facade-rest/http/example.http`.
+- Run: `java -jar bootstrap/target/character-creation.jar`. It creates `supra.db` in the current directory. Requests to replay are in `facade-rest/http/example.http`.
+- Run with the batch import, 2 seconds after startup: add `--spring.profiles.active=sqlite,batch`.
 
 # Vocabulary
 
@@ -23,14 +24,15 @@
 
 # Where the code is misleading
 
-- A green build does not prove that a rule is covered. Many tests only check that there was no success; new tests must assert the exact cause of the failure.
-- `Result.all(...)` wraps failures in a composite cause, even when there is only one. Code that matches on `SupraCause` must unwrap it first.
-- Some fakes filter their input (`ForLoadingSnapshot` with `isBlank`). Do not copy this: a fake describes a state, never a rule.
-- `Cause` is not sealed, so a `switch` on it needs a `default` and the compiler will not report a missing case.
+- A green build does not prove that a rule is covered. After writing a test, break the rule it protects and check that it turns red.
+- `Result.all(...)` wraps failures in a composite cause, even when there is only one. Unwrap it with `cause.stream()` before matching on `SupraCause`.
+- `Cause` is not sealed, so a `switch` on it needs a `default` that hides missing cases. Match on `SupraCause`, which is sealed, without a `default`.
 
 # Tests
 
-- Test through the primary port, with lambdas as fakes. No Mockito.
+- Test through the primary port, with lambdas as fakes. No Mockito. A fake describes a state, never a rule.
+- Check results with `ResultAssertion`, never with `onSuccess` or `onFailure` callbacks: a missing branch would pass silently. `assertFailureCause` expects exactly one cause; use `assertFailureContaining` when several are expected.
+- A fixture throws on a name it does not manage. Never return `undefined()` by default.
 - Do not test handlers or read-only use cases that only delegate.
 
 # Workflow

@@ -167,7 +167,7 @@ class TestThatDefiningProfessionShould {
     @Test
     @DisplayName("succeed when there is no more creation point available")
     void succeedWhenThereIsNoMoreCreationPointAvailable() {
-        final ForLoadingSnapshot forLoadingSnapshot = _ -> Result.success(Option.some(SnapshotFixture.dwarfKraenWarrior()));
+        final ForLoadingSnapshot forLoadingSnapshot = _ -> Result.success(Option.some(SnapshotFixture.gnomeKraenWarrior()));
 
         new DefineProfession(forLoadingSnapshot, forStoringSnapshot, forLoadingProfession)
                 .named(ProfessionName.COMBAT_MERCENARY)

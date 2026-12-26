@@ -91,7 +91,7 @@ public interface SnapshotFixture {
                 .getForAction(Action.DEFINE_PROFESSION);
     }
 
-    static Snapshot dwarfKraenWarrior() {
+    static Snapshot gnomeKraenWarrior() {
         final var race = RaceFixture.gnome();
 
         final var snapshotWithRace = SnapshotBuilder

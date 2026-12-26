@@ -7,17 +7,32 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
 import java.util.stream.Collectors;
 
 public final class ResultResponseMapper {
     private static final Logger log = LoggerFactory.getLogger(ResultResponseMapper.class);
+
+    /**
+     * A response has only one status. RFC 9457 (section 3) recommends the most relevant or urgent problem, without
+     * giving an order. This one follows the questions a request raises: does the target exist, can the input be read,
+     * does it collide with another resource, does the state of the character allow it?
+     */
+    private static final List<HttpStatus> PRIORITY = List.of(
+            HttpStatus.NOT_FOUND,
+            HttpStatus.BAD_REQUEST,
+            HttpStatus.CONFLICT,
+            HttpStatus.UNPROCESSABLE_CONTENT
+    );
 
     private ResultResponseMapper() {
     }
 
     /**
      * {@code Result.all} wraps its failures in a composite, even when there is only one: the causes are unwrapped first.
-     * The first cause gives the status, unless one of them is a defect.
+     * A defect hides all the others.
      */
     public static ResponseEntity<String> toError(final Cause cause) {
         final var causes = cause.stream().toList();
@@ -29,7 +44,7 @@ public final class ResultResponseMapper {
         }
 
         return ResponseEntity
-                .status(statuses.getFirst())
+                .status(Collections.min(statuses, Comparator.comparingInt(PRIORITY::indexOf)))
                 .body(causes.stream().map(Cause::message).collect(Collectors.joining(", ")));
     }
 

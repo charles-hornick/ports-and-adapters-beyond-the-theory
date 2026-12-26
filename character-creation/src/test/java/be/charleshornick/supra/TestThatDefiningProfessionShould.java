@@ -33,12 +33,14 @@ class TestThatDefiningProfessionShould {
     @Test
     @DisplayName("Fail when not enough creation points are left")
     void failWhenNotEnoughCreationPointAreLeft() {
+        // High human (8) + warrior (6) = 14, for 12 allowed.
         final ForLoadingSnapshot forLoadingSnapshot = _ -> Result.success(Option.some(SnapshotFixture.getHighHuman()));
 
-        new DefineProfession(forLoadingSnapshot, forStoringSnapshot, forLoadingProfession)
+        final var result = new DefineProfession(forLoadingSnapshot, forStoringSnapshot, forLoadingProfession)
                 .named(ProfessionName.WARRIOR)
-                .toCharacterNamed(DefaultCharacterData.NAME)
-                .onSuccess(_ -> fail("Should fail defining a Warrior profession to an High Human (not enough creation points)"));
+                .toCharacterNamed(DefaultCharacterData.NAME);
+
+        assertFailureCause(result, new SupraCause.RuleViolation("creation.points.exhausted", null));
     }
 
     @Test
@@ -46,10 +48,11 @@ class TestThatDefiningProfessionShould {
     void failWhenTheProfessionIsAnEvolutionType() {
         final ForLoadingSnapshot forLoadingSnapshot = _ -> Result.success(Option.some(SnapshotFixture.getHighHuman()));
 
-        new DefineProfession(forLoadingSnapshot, forStoringSnapshot, forLoadingProfession)
-                .named(ProfessionName.WARRIOR)
-                .toCharacterNamed(DefaultCharacterData.NAME)
-                .onSuccess(_ -> fail("Should fail defining a Knight profession (evolution profession cannot be define at creation)"));
+        final var result = new DefineProfession(forLoadingSnapshot, forStoringSnapshot, forLoadingProfession)
+                .named(ProfessionName.KNIGHT)
+                .toCharacterNamed(DefaultCharacterData.NAME);
+
+        assertFailureCause(result, new SupraCause.RuleViolation("profession.evolution.not.allowed.at.creation", "KNIGHT"));
     }
 
     @Test

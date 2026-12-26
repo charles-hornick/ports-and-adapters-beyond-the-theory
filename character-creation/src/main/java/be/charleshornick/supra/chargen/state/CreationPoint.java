@@ -20,10 +20,7 @@ public class CreationPoint {
                 : this;
     }
 
-    public boolean hasEnoughCreationToAdd(final CreationPointConsumer consumerToAdd) {
-        return (base - this.consumed - consumerToAdd.getCostInCreationPoint()) >= 0;
-    }
-
+    /** Can be negative during the creation: flaws and equipment give points back. */
     public int getPointsLeft() {
         return base - consumed;
     }

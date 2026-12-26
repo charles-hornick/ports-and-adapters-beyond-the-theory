@@ -27,7 +27,7 @@ class TestThatMappingAFailureShould {
                 Arguments.of(NOT_FOUND, HttpStatus.NOT_FOUND),
                 Arguments.of(INVALID, HttpStatus.BAD_REQUEST),
                 Arguments.of(new SupraCause.Conflict("character.name", "already.taken"), HttpStatus.CONFLICT),
-                Arguments.of(new SupraCause.RuleViolation("creation.points.exhausted", null), HttpStatus.UNPROCESSABLE_CONTENT)
+                Arguments.of(new SupraCause.RuleViolation("characteristic.points.maxed", "COURAGE"), HttpStatus.UNPROCESSABLE_CONTENT)
         );
     }
 

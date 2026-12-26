@@ -1,11 +1,9 @@
 package be.charleshornick.supra.chargen.define.profession;
 
-import be.charleshornick.supra.chargen.fault.SupraCause;
 import be.charleshornick.supra.chargen.state.Recorder;
 import be.charleshornick.supra.chargen.state.snapshot.Action;
 import be.charleshornick.supra.chargen.state.snapshot.Snapshot;
 import be.charleshornick.supra.chargen.state.SnapshotBuilder;
-import be.charleshornick.supra.chargen.state.CreationPoint;
 import be.charleshornick.supra.chargen.state.InvestedPoint;
 import be.charleshornick.supra.chargen.profession.Profession;
 import be.charleshornick.supra.chargen.race.Race;
@@ -30,17 +28,10 @@ class Character implements Recorder {
     }
 
     public Result<Character> defineProfession(final Profession profession) {
-        final var remainingCreationPoints = CreationPoint.beginning()
-                .addNewConsumer(this.race);
-
-        if (remainingCreationPoints.hasEnoughCreationToAdd(profession)) {
-            return profession
-                    .validatePrerequisite(this.race, this.investedPoint.computeWithRace())
-                    .onSuccess(prof -> this.profession = prof)
-                    .map(_ -> this);
-        }
-
-        return Result.failure(new SupraCause.RuleViolation("creation.points.exhausted", null));
+        return profession
+                .validatePrerequisite(this.race, this.investedPoint.computeWithRace())
+                .onSuccess(prof -> this.profession = prof)
+                .map(_ -> this);
     }
 
     @Override

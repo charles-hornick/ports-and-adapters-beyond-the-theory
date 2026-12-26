@@ -32,13 +32,13 @@ import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
  * <ul>
  *     <li>failed when the character does not exist -> SupraCause.NotFound</li>
  *     <li>failed when the race does not exist -> SupraCause.InvalidInput</li>
+ *     <li>failed when the requested race is UNDEFINED -> SupraCause.InvalidInput</li>
  *     <li>failed when saving the snapshot fails -> SupraCause.Technical</li>
  * </ul>
  * <ul>
  *     <li>keep the character snapshot unchanged when the same race is already set</li>
  *     <li>succeeded when no profession is already defined</li>
  *     <li>succeeded replacing the race by another one</li>
- *     <li>succeeded setting race as undefined when given race is undefined</li>
  *     <li>keep profession when prerequisites are fulfilled</li>
  *     <li>remove profession when prerequisites are not fulfilled (race)</li>
  *     <li>remove profession when prerequisites are not fulfilled (characteristics)</li>
@@ -153,17 +153,15 @@ class TestThatDefiningRaceShould {
     }
 
     @Test
-    @DisplayName("Set race as undefined when given race is undefined")
-    void setRaceAsUndefinedWhenGivenRaceIsUndefined() {
+    @DisplayName("Fail when the requested race is UNDEFINED")
+    void failWhenRequestedRaceIsUndefined() {
         final ForLoadingSnapshot forLoadingSnapshot = _ -> Result.success(Option.some(SnapshotFixture.getWithRace(RaceName.DWARF)));
 
         final var result = new DefineRace(forLoadingSnapshot, this.forStoringSnapshot, this.forLoadingRace)
                 .named(RaceName.UNDEFINED)
                 .toCharacterNamed(DefaultCharacterData.NAME);
 
-        final var snapshot = assertSuccess(result);
-
-        assertThat(snapshot).isEqualTo(SnapshotFixture.getOneWithRaceReinitialized());
+        assertFailureCause(result, new SupraCause.InvalidInput("race", "cannot.be.undefined"));
     }
 
     @Test

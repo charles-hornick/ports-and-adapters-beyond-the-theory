@@ -20,6 +20,7 @@ import org.pragmatica.lang.utils.Causes;
 
 import java.util.Map;
 
+import static be.charleshornick.supra.assertion.ResultAssertion.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.AssertionsForClassTypes.fail;
 
@@ -112,6 +113,18 @@ class TestThatDefiningProfessionShould {
                 .toCharacterNamed(DefaultCharacterData.NAME)
                 .onSuccess(_ -> fail("Test should fail when no profession name is given."))
                 .onFailure(cause -> AssertionsForClassTypes.assertThat(cause).isEqualTo(Causes.composite(Result.failure(new SupraCause.InvalidInput("profession", "does.not.exist")))));
+    }
+
+    @Test
+    @DisplayName("Fail when the requested profession is UNDEFINED")
+    void failWhenRequestedProfessionIsUndefined() {
+        final ForLoadingSnapshot forLoadingSnapshot = _ -> Result.success(Option.some(SnapshotFixture.getHumanWarrior()));
+
+        final var result = new DefineProfession(forLoadingSnapshot, forStoringSnapshot, forLoadingProfession)
+                .named(ProfessionName.UNDEFINED)
+                .toCharacterNamed(DefaultCharacterData.NAME);
+
+        assertFailureCause(result, new SupraCause.InvalidInput("profession", "cannot.be.undefined"));
     }
 
     @Test

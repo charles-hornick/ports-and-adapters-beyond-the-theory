@@ -30,18 +30,6 @@ public interface SnapshotFixture {
                 .getForAction(Action.DEFINE_RACE);
     }
 
-    static Snapshot getOneWithRaceReinitialized() {
-        final var base = SnapshotBuilder
-                .basedOnPreviousSnapshot(getDefaultOne())
-                .updateRaceWith(RaceFixture.dwarf())
-                .getForAction(Action.DEFINE_RACE);
-
-        return SnapshotBuilder
-                .basedOnPreviousSnapshot(base)
-                .updateRaceWith(RaceFixture.get(RaceName.UNDEFINED))
-                .getForAction(Action.DEFINE_RACE);
-    }
-
     static Snapshot getHighHuman() {
         return SnapshotBuilder
                 .basedOnPreviousSnapshot(getDefaultOne())

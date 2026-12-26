@@ -247,6 +247,18 @@ class TestThatDefiningRaceShould {
     }
 
     @Test
+    @DisplayName("Fail when the snapshot cannot be stored")
+    void failWhenTheSnapshotCannotBeStored() {
+        final ForLoadingSnapshot forLoadingSnapshot = _ -> Result.success(Option.some(SnapshotFixture.getDefaultOne()));
+
+        final var result = new DefineRace(forLoadingSnapshot, UNAVAILABLE_STORAGE, this.forLoadingRace)
+                .named(RaceName.ELF)
+                .toCharacterNamed(DefaultCharacterData.NAME);
+
+        assertThat(assertTechnicalFailure(result).code()).isEqualTo("character.store.failed");
+    }
+
+    @Test
     @DisplayName("Fail when race is unknown to compendium")
     void failWhenRaceIsUnknownToCompendium() {
         final ForLoadingSnapshot forLoadingSnapshot = _ -> Result.success(Option.some(SnapshotFixture.getDefaultOne()));

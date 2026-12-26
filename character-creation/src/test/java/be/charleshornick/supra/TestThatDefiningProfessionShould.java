@@ -97,7 +97,6 @@ class TestThatDefiningProfessionShould {
                 .onFailure(cause -> fail("Failed to define Warrior to a human: "+ cause.message()))
                 .onSuccess(snapshot -> assertThat(snapshot)
                         .usingRecursiveComparison()
-                        .ignoringFields("shotAt")
                         .withEqualsForFields(Object::equals, "name", "profession", "investedPoints", "creationPoints", "version", "action")
                         .isEqualTo(expected)
                 );

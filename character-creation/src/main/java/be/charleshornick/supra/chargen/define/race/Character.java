@@ -31,20 +31,13 @@ class Character implements Recorder {
     Result<Character> defineRace(final Race race) {
         this.investedPoint = this.investedPoint.adaptedTo(race);
 
-        if (!this.canKeepProfessionWith(race)) {
+        if (!this.profession.isAllowedFor(race)) {
             this.profession = Profession.undefined();
         }
 
         this.race = race;
 
         return Result.success(this);
-    }
-
-    private boolean canKeepProfessionWith(final Race newRace) {
-        final var chosenBeforeAnyRace = !this.race.isDefined();
-
-        return this.profession.isAllowedFor(newRace)
-                && (chosenBeforeAnyRace || this.profession.isReachedWith(this.investedPoint.computeWithRace()));
     }
 
     @Override

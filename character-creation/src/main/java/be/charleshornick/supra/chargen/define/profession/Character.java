@@ -36,7 +36,7 @@ class Character implements Recorder {
         }
 
         return profession
-                .validatePrerequisite(this.race, this.investedPoint.computeWithRace())
+                .validateForCreation()
                 .onSuccess(prof -> this.profession = prof)
                 .map(_ -> this);
     }

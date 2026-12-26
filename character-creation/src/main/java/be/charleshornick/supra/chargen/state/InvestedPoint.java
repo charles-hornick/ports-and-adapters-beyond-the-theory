@@ -1,6 +1,5 @@
 package be.charleshornick.supra.chargen.state;
 
-import be.charleshornick.supra.chargen.characteristic.PrimaryCharacteristic;
 import be.charleshornick.supra.chargen.characteristic.PrimaryCharacteristicName;
 import be.charleshornick.supra.chargen.fault.SupraCause;
 import be.charleshornick.supra.chargen.race.Race;
@@ -10,7 +9,6 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
 public class InvestedPoint {
 
@@ -96,16 +94,6 @@ public class InvestedPoint {
                 .filter(category::contains)
                 .reduce(name, (highest, other) ->
                         this.mapOfInvestedPoints.getOrDefault(other, 0) > this.mapOfInvestedPoints.getOrDefault(highest, 0) ? other : highest);
-    }
-
-    public Map<PrimaryCharacteristicName, Integer> computeWithRace() {
-        return this.race
-                .characteristics()
-                .stream()
-                .collect(Collectors.toMap(
-                        PrimaryCharacteristic::name,
-                        c -> c.base() + this.mapOfInvestedPoints.getOrDefault(c.name(), 0)
-                ));
     }
 
     public Map<PrimaryCharacteristicName, Integer> getInvestedPoints() {

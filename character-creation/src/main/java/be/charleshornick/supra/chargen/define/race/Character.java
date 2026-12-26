@@ -14,7 +14,7 @@ class Character implements Recorder {
     private final Snapshot snapshot;
     private Race race;
     private Profession profession;
-    private final InvestedPoint investedPoint;
+    private InvestedPoint investedPoint;
 
     private Character(final Snapshot snapshot) {
         this.snapshot = snapshot;
@@ -28,9 +28,9 @@ class Character implements Recorder {
     }
 
     Result<Character> defineRace(final Race race) {
-        final var characteristics = InvestedPoint.with(this.investedPoint.getInvestedPoints(), race).computeWithRace();
+        this.investedPoint = this.investedPoint.adaptedTo(race);
 
-        if (!this.profession.isStillReachedBy(race, characteristics)) {
+        if (!this.profession.isStillReachedBy(race, this.investedPoint.computeWithRace())) {
             this.profession = Profession.undefined();
         }
 
@@ -45,6 +45,7 @@ class Character implements Recorder {
                 .basedOnPreviousSnapshot(this.snapshot)
                 .updateRaceWith(this.race)
                 .updateProfessionWith(this.profession)
+                .updateInvestedPointsWith(this.investedPoint)
                 .getForAction(Action.DEFINE_RACE);
     }
 }

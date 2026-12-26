@@ -75,6 +75,29 @@ public class InvestedPoint {
         return Result.failure(new SupraCause.RuleViolation("characteristic.points.floored", name.toString()));
     }
 
+    /** The points that the new race allows: the excess is erased, the rest is kept. */
+    public InvestedPoint adaptedTo(final Race newRace) {
+        final var adapted = InvestedPoint.with(this.mapOfInvestedPoints, newRace);
+
+        adapted.mapOfInvestedPoints.replaceAll((_, points) -> Math.min(points, adapted.maxByCharacteristic));
+        for (final var name : PrimaryCharacteristicName.values()) {
+            while (adapted.getTotalOfInvestedPointOnTheCategory(name) > adapted.maxByCategory) {
+                adapted.mapOfInvestedPoints.merge(adapted.getHighestOfTheCategory(name), -1, Integer::sum);
+            }
+        }
+
+        return adapted;
+    }
+
+    private PrimaryCharacteristicName getHighestOfTheCategory(final PrimaryCharacteristicName name) {
+        final var category = PrimaryCharacteristicName.getCategoryRelatedTo(name);
+
+        return Arrays.stream(PrimaryCharacteristicName.values())
+                .filter(category::contains)
+                .reduce(name, (highest, other) ->
+                        this.mapOfInvestedPoints.getOrDefault(other, 0) > this.mapOfInvestedPoints.getOrDefault(highest, 0) ? other : highest);
+    }
+
     public Map<PrimaryCharacteristicName, Integer> computeWithRace() {
         return this.race
                 .characteristics()

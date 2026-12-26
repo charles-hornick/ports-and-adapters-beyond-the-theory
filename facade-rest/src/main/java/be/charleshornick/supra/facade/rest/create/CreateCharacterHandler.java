@@ -19,9 +19,8 @@ class CreateCharacterHandler implements CommandHandler<CreateCharacterCommand> {
 
     @Override
     public Result<Unit> handle(final CreateCharacterCommand command) {
-        return this.createCharacter
-                .named(command.characterName())
-                .mapToUnit();
+        this.createCharacter.named(command.characterName());
+        return Result.unitResult();
     }
 
     @Override

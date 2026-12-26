@@ -4,6 +4,7 @@ import be.charleshornick.supra.chargen.ForStoringSnapshot;
 import be.charleshornick.supra.chargen.characteristic.PrimaryCharacteristicName;
 import be.charleshornick.supra.chargen.create.ForRegisteringName;
 import be.charleshornick.supra.chargen.define.ForLoadingSnapshot;
+import be.charleshornick.supra.chargen.fault.CharacterAlreadyExistsException;
 import be.charleshornick.supra.chargen.fault.SupraCause;
 import be.charleshornick.supra.chargen.profession.Profession;
 import be.charleshornick.supra.chargen.profession.ProfessionName;
@@ -19,7 +20,6 @@ import org.jspecify.annotations.NonNull;
 import org.pragmatica.lang.Option;
 import org.pragmatica.lang.Result;
 import jakarta.inject.Named;
-import org.pragmatica.lang.Unit;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.sqlite.SQLiteErrorCode;
 import org.sqlite.SQLiteException;
@@ -190,22 +190,17 @@ class SnapshotStorage implements ForStoringSnapshot, ForLoadingSnapshot, ForGett
     }
 
     @Override
-    public Result<Unit> register(final String name) {
-        return Result.tryOf(
-                () -> {
-                    this.jdbc.sql("INSERT INTO characters (name) VALUES (:name)")
-                            .param("name", name)
-                            .update();
-                    return Unit.unit();
-                },
-                SnapshotStorage::toCause
-        );
-    }
-
-    private static SupraCause toCause(final Throwable e) {
-        return isConstraintViolation(e)
-                ? new SupraCause.Conflict("character", "name.already.exists")
-                : new SupraCause.Technical("character.store.failed", e);
+    public void register(final String name) {
+        try {
+            this.jdbc.sql("INSERT INTO characters (name) VALUES (:name)")
+                    .param("name", name)
+                    .update();
+        } catch (final RuntimeException e) {
+            if (isConstraintViolation(e)) {
+                throw new CharacterAlreadyExistsException(name, e);
+            }
+            throw e;
+        }
     }
 
     private static boolean isConstraintViolation(final Throwable e) {

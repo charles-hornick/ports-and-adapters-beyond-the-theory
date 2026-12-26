@@ -27,16 +27,24 @@ class Character implements Recorder {
         return new Character(snapshot);
     }
 
+    /** The last choice wins: a race that the profession forbids removes the profession. */
     Result<Character> defineRace(final Race race) {
         this.investedPoint = this.investedPoint.adaptedTo(race);
 
-        if (!this.profession.isStillReachedBy(race, this.investedPoint.computeWithRace())) {
+        if (!this.canKeepProfessionWith(race)) {
             this.profession = Profession.undefined();
         }
 
         this.race = race;
 
         return Result.success(this);
+    }
+
+    private boolean canKeepProfessionWith(final Race newRace) {
+        final var chosenBeforeAnyRace = !this.race.isDefined();
+
+        return this.profession.isAllowedFor(newRace)
+                && (chosenBeforeAnyRace || this.profession.isReachedWith(this.investedPoint.computeWithRace()));
     }
 
     @Override

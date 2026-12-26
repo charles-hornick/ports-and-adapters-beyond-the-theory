@@ -21,19 +21,24 @@ public record Profession(ProfessionName name,
         return new Profession(ProfessionName.UNDEFINED, ProfessionType.UNDEFINED, "", 0, Prerequisite.emptyPrerequisite(), List.of(), List.of());
     }
 
-    public boolean isStillReachedBy(final Race race, final Map<PrimaryCharacteristicName, Integer> characteristics) {
-        return this.prerequisite.arePrerequisiteFulfilled(race, characteristics);
+    public boolean isAllowedFor(final Race race) {
+        return this.prerequisite.isRaceAllowed(race);
+    }
+
+    public boolean isReachedWith(final Map<PrimaryCharacteristicName, Integer> characteristics) {
+        return this.prerequisite.areCharacteristicsMatched(characteristics);
     }
 
     public boolean isUndefined() {
         return this.name.isTechnical();
     }
 
-    public Result<Profession> validatePrerequisite(final Race name, final Map<PrimaryCharacteristicName, Integer> characteristics) {
+    /** Without a race, there is no characteristic to compare yet. */
+    public Result<Profession> validatePrerequisite(final Race race, final Map<PrimaryCharacteristicName, Integer> characteristics) {
         if (this.type.isEvolutionType()) {
             return Result.failure(new SupraCause.RuleViolation("profession.evolution.not.allowed.at.creation", this.name.toString()));
         }
-        if (!this.prerequisite.arePrerequisiteFulfilled(name, characteristics)) {
+        if (race.isDefined() && !this.isReachedWith(characteristics)) {
             return Result.failure(new SupraCause.RuleViolation("prerequisite.unfulfilled", "impossible.to.become." + this.name));
         }
         return Result.success(this);

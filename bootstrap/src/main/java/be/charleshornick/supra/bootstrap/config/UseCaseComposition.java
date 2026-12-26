@@ -20,7 +20,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration(proxyBeanMethods = false)
-class UseCaseComposition {
+public class UseCaseComposition {
 
     @Bean
     CreateCharacter createCharacter(final ForRegisteringName unicityChecker, final ForStoringSnapshot storage) {

@@ -9,6 +9,6 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @EnableScheduling
 @Profile("batch")
 @ComponentScan("be.charleshornick.supra.facade.batch")
-class BatchComposition {
+public class BatchComposition {
 
 }

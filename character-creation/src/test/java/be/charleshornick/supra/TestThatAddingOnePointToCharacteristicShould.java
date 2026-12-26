@@ -3,19 +3,23 @@ package be.charleshornick.supra;
 import be.charleshornick.supra.chargen.ForStoringSnapshot;
 import be.charleshornick.supra.chargen.define.ForLoadingSnapshot;
 import be.charleshornick.supra.chargen.define.characteristic.DefineCharacteristic;
+import be.charleshornick.supra.chargen.fault.SupraCause;
 import be.charleshornick.supra.fixture.DefaultCharacterData;
 import be.charleshornick.supra.fixture.SnapshotFixture;
 import be.charleshornick.supra.chargen.characteristic.PrimaryCharacteristicName;
 import be.charleshornick.supra.chargen.race.RaceName;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.pragmatica.lang.Option;
 import org.pragmatica.lang.Result;
 
 import java.util.Map;
 
+import static be.charleshornick.supra.assertion.ResultAssertion.*;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.fail;
 
 @DisplayName("Adding a point to primary characteristic should")
 class TestThatAddingOnePointToCharacteristicShould {
@@ -27,11 +31,12 @@ class TestThatAddingOnePointToCharacteristicShould {
     void failWhenNoRaceIsDefined() {
         final ForLoadingSnapshot forLoadingSnapshot = _ -> Result.success(Option.some(SnapshotFixture.getDefaultOne()));
 
-        new DefineCharacteristic(forLoadingSnapshot, forStoringSnapshot)
+        final var result = new DefineCharacteristic(forLoadingSnapshot, forStoringSnapshot)
                 .byAddingOnePoint()
                 .toCharacteristicNamed(PrimaryCharacteristicName.COURAGE)
-                .toCharacterNamed(DefaultCharacterData.NAME)
-                .onSuccess(_ -> fail("Adding a point to a primary characteristic should fail when no race is defined."));
+                .toCharacterNamed(DefaultCharacterData.NAME);
+
+        assertFailureCause(result, new SupraCause.RuleViolation("race.mandatory", "cannot.add.without.race"));
     }
 
     @Test
@@ -48,18 +53,16 @@ class TestThatAddingOnePointToCharacteristicShould {
                 )
         ));
 
-        new DefineCharacteristic(forLoadingSnapshot, forStoringSnapshot)
+        final var snapshot = assertSuccess(new DefineCharacteristic(forLoadingSnapshot, forStoringSnapshot)
                 .byAddingOnePoint()
                 .toCharacteristicNamed(PrimaryCharacteristicName.COURAGE)
-                .toCharacterNamed(DefaultCharacterData.NAME)
-                .onFailure(cause -> fail("Failed to add a point to COURAGE: "+ cause.message()))
-                .onSuccess(snapshot -> {
-                    final var courageValue = snapshot.investedPoints().get(PrimaryCharacteristicName.COURAGE);
+                .toCharacterNamed(DefaultCharacterData.NAME));
 
-                    assertThat(courageValue)
-                            .as("Courage should go from %d to %d", 4, 5)
-                            .isEqualTo(5);
-                });
+        final var courageValue = snapshot.investedPoints().get(PrimaryCharacteristicName.COURAGE);
+
+        assertThat(courageValue)
+                .as("Courage should go from %d to %d", 4, 5)
+                .isEqualTo(5);
     }
 
     @Test
@@ -76,18 +79,16 @@ class TestThatAddingOnePointToCharacteristicShould {
                 )
         ));
 
-        new DefineCharacteristic(forLoadingSnapshot, forStoringSnapshot)
+        final var snapshot = assertSuccess(new DefineCharacteristic(forLoadingSnapshot, forStoringSnapshot)
                 .byAddingOnePoint()
                 .toCharacteristicNamed(PrimaryCharacteristicName.PERCEPTION)
-                .toCharacterNamed(DefaultCharacterData.NAME)
-                .onFailure(cause -> fail("Failed to add a point to COURAGE: "+ cause.message()))
-                .onSuccess(snapshot -> {
-                    final var courageValue = snapshot.investedPoints().get(PrimaryCharacteristicName.PERCEPTION);
+                .toCharacterNamed(DefaultCharacterData.NAME));
 
-                    assertThat(courageValue)
-                            .as("Courage should go from %d to %d", 6, 7)
-                            .isEqualTo(7);
-                });
+        final var courageValue = snapshot.investedPoints().get(PrimaryCharacteristicName.PERCEPTION);
+
+        assertThat(courageValue)
+                .as("Courage should go from %d to %d", 6, 7)
+                .isEqualTo(7);
     }
 
     @Test
@@ -100,11 +101,12 @@ class TestThatAddingOnePointToCharacteristicShould {
                 )
         ));
 
-        new DefineCharacteristic(forLoadingSnapshot, forStoringSnapshot)
+        final var result = new DefineCharacteristic(forLoadingSnapshot, forStoringSnapshot)
                 .byAddingOnePoint()
                 .toCharacteristicNamed(PrimaryCharacteristicName.COURAGE)
-                .toCharacterNamed(DefaultCharacterData.NAME)
-                .onSuccess(_ -> fail("Adding a point to a primary characteristic should fail when no race is defined."));
+                .toCharacterNamed(DefaultCharacterData.NAME);
+
+        assertFailureCause(result, new SupraCause.RuleViolation("characteristic.points.maxed", "COURAGE"));
     }
 
     @Test
@@ -121,11 +123,12 @@ class TestThatAddingOnePointToCharacteristicShould {
                 )
         ));
 
-        new DefineCharacteristic(forLoadingSnapshot, forStoringSnapshot)
+        final var result = new DefineCharacteristic(forLoadingSnapshot, forStoringSnapshot)
                 .byAddingOnePoint()
                 .toCharacteristicNamed(PrimaryCharacteristicName.CHARISMA)
-                .toCharacterNamed(DefaultCharacterData.NAME)
-                .onSuccess(_ -> fail("Adding a point to a primary characteristic should fail when no race is defined."));
+                .toCharacterNamed(DefaultCharacterData.NAME);
+
+        assertFailureCause(result, new SupraCause.RuleViolation("characteristic.points.maxed", "CHARISMA"));
     }
 
     @Test
@@ -138,11 +141,12 @@ class TestThatAddingOnePointToCharacteristicShould {
                 )
         ));
 
-        new DefineCharacteristic(forLoadingSnapshot, forStoringSnapshot)
+        final var result = new DefineCharacteristic(forLoadingSnapshot, forStoringSnapshot)
                 .byAddingOnePoint()
                 .toCharacteristicNamed(PrimaryCharacteristicName.COURAGE)
-                .toCharacterNamed(DefaultCharacterData.NAME)
-                .onSuccess(_ -> fail("Adding a point to a primary characteristic should fail when no race is defined."));
+                .toCharacterNamed(DefaultCharacterData.NAME);
+
+        assertFailureCause(result, new SupraCause.RuleViolation("characteristic.points.maxed", "COURAGE"));
     }
 
     @Test
@@ -159,11 +163,12 @@ class TestThatAddingOnePointToCharacteristicShould {
                 )
         ));
 
-        new DefineCharacteristic(forLoadingSnapshot, forStoringSnapshot)
+        final var result = new DefineCharacteristic(forLoadingSnapshot, forStoringSnapshot)
                 .byAddingOnePoint()
                 .toCharacteristicNamed(PrimaryCharacteristicName.CHARISMA)
-                .toCharacterNamed(DefaultCharacterData.NAME)
-                .onSuccess(_ -> fail("Adding a point to a primary characteristic should fail when no race is defined."));
+                .toCharacterNamed(DefaultCharacterData.NAME);
+
+        assertFailureCause(result, new SupraCause.RuleViolation("characteristic.points.maxed", "CHARISMA"));
     }
 
     @Test
@@ -186,11 +191,12 @@ class TestThatAddingOnePointToCharacteristicShould {
                 )
         ));
 
-        new DefineCharacteristic(forLoadingSnapshot, forStoringSnapshot)
+        final var result = new DefineCharacteristic(forLoadingSnapshot, forStoringSnapshot)
                 .byAddingOnePoint()
                 .toCharacteristicNamed(PrimaryCharacteristicName.BEAUTY)
-                .toCharacterNamed(DefaultCharacterData.NAME)
-                .onSuccess(_ -> fail("Adding a point should fail when max of 27 total points is reached for non high race."));
+                .toCharacterNamed(DefaultCharacterData.NAME);
+
+        assertFailureCause(result, new SupraCause.RuleViolation("characteristic.points.maxed", "BEAUTY"));
     }
 
     @Test
@@ -213,40 +219,26 @@ class TestThatAddingOnePointToCharacteristicShould {
                 )
         ));
 
-        new DefineCharacteristic(forLoadingSnapshot, forStoringSnapshot)
+        final var result = new DefineCharacteristic(forLoadingSnapshot, forStoringSnapshot)
                 .byAddingOnePoint()
                 .toCharacteristicNamed(PrimaryCharacteristicName.BEAUTY)
-                .toCharacterNamed(DefaultCharacterData.NAME)
-                .onSuccess(_ -> fail("Adding a point to a primary characteristic should fail when no race is defined."));
+                .toCharacterNamed(DefaultCharacterData.NAME);
+
+        assertFailureCause(result, new SupraCause.RuleViolation("characteristic.points.maxed", "BEAUTY"));
     }
 
-    @Test
-    @DisplayName("Fail when no characteristic name is given")
-    void failWhenNoCharacteristicNameIsGiven() {
-        final ForLoadingSnapshot forLoadingSnapshot = _ -> Result.success(Option.some(SnapshotFixture.getDefaultOne()));
+    @ParameterizedTest(name = "{index} > \"{0}\" is unknown to the storage")
+    @NullAndEmptySource
+    @ValueSource(strings = {"   ", "Borgrim"})
+    @DisplayName("Fail with NotFound when the storage has no snapshot for the requested name")
+    void failWhenCharacterIsUnknownToStorage(final String characterName) {
+        final ForLoadingSnapshot forLoadingSnapshot = _ -> Result.success(Option.none());
 
-        new DefineCharacteristic(forLoadingSnapshot, forStoringSnapshot)
-                .byAddingOnePoint()
-                .toCharacteristicNamed(null)
-                .toCharacterNamed(DefaultCharacterData.NAME)
-                .onSuccess(_ -> fail("Test should fail when no characteristic name is given."));
-    }
-
-    @Test
-    @DisplayName("Fail when no character name is given")
-    void failWhenNoCharacterNameIsGiven() {
-        final ForLoadingSnapshot forLoadingSnapshot = _ -> Result.success(Option.some(SnapshotFixture.getDefaultOne()));
-
-        new DefineCharacteristic(forLoadingSnapshot, forStoringSnapshot)
+        final var result = new DefineCharacteristic(forLoadingSnapshot, forStoringSnapshot)
                 .byAddingOnePoint()
                 .toCharacteristicNamed(PrimaryCharacteristicName.COURAGE)
-                .toCharacterNamed(null)
-                .onSuccess(_ -> fail("Test should fail when no character name is given."));
+                .toCharacterNamed(characterName);
 
-        new DefineCharacteristic(forLoadingSnapshot, forStoringSnapshot)
-                .byAddingOnePoint()
-                .toCharacteristicNamed(PrimaryCharacteristicName.COURAGE)
-                .toCharacterNamed("")
-                .onSuccess(_ -> fail("Test should fail when empty character name is given."));
+        assertFailureCause(result, new SupraCause.NotFound("character", characterName));
     }
 }

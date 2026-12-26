@@ -22,8 +22,50 @@ public interface ProfessionFixture {
             case ELF_ADVENTURER -> elfAdventurer();
             case WARRIOR -> warrior();
             case KNIGHT -> chevalier();
-            default -> Profession.undefined();
+            case COMBAT_MERCENARY -> combatMercenary();
+            case KRAEN_WARRIOR -> kraenWarrior();
+            case UNDEFINED -> Profession.undefined();
+            default -> throw new IllegalArgumentException("Unmanaged profession named: "+ name);
         };
+    }
+
+    static Profession kraenWarrior() {
+        return new Profession(
+                ProfessionName.KRAEN_WARRIOR,
+                ProfessionType.MAJOR,
+                "",
+                6,
+                Prerequisite.with(
+                        Map.of(
+                                PrimaryCharacteristicName.COURAGE, 12,
+                                PrimaryCharacteristicName.CONSTITUTION, 12,
+                                PrimaryCharacteristicName.STRENGTH, 14
+                        ),
+                        List.of(RaceName.ELF, RaceName.HIGH_ELF, RaceName.WOODEN_ELF, RaceName.HALF_ELF, RaceName.HUMAN, RaceName.HOBBIT, RaceName.HALF_ORK)
+                ),
+                null,
+                List.of()
+        );
+    }
+
+    static Profession combatMercenary() {
+        return new Profession(
+                ProfessionName.COMBAT_MERCENARY,
+                ProfessionType.MAJOR,
+                "",
+                6,
+                Prerequisite.with(
+                        Map.of(
+                                PrimaryCharacteristicName.COURAGE, 12,
+                                PrimaryCharacteristicName.WILLPOWER, 10,
+                                PrimaryCharacteristicName.CONSTITUTION, 12,
+                                PrimaryCharacteristicName.STRENGTH, 13
+                        ),
+                        List.of(RaceName.ELF, RaceName.HIGH_ELF, RaceName.WOODEN_ELF)
+                ),
+                null,
+                List.of()
+        );
     }
 
     static Profession chevalier() {

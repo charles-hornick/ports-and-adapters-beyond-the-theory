@@ -17,7 +17,7 @@ public final class CreateCharacter {
     public Result<Snapshot> named(final String characterName) {
         return new CharacterNameRegister(this.forRegisteringName)
                 .registering(characterName)
-                .map(be.charleshornick.supra.chargen.create.Character::withName)
+                .map(Character::withName)
                 .map(Character::doSnapshot)
                 .flatMap(this.forStoringSnapshot::store);
     }

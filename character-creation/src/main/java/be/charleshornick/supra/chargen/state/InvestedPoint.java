@@ -1,6 +1,5 @@
 package be.charleshornick.supra.chargen.state;
 
-import be.charleshornick.supra.chargen.characteristic.PrimaryCharacteristic;
 import be.charleshornick.supra.chargen.characteristic.PrimaryCharacteristicName;
 import be.charleshornick.supra.chargen.fault.SupraCause;
 import be.charleshornick.supra.chargen.race.Race;
@@ -10,7 +9,6 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
 public class InvestedPoint {
 
@@ -75,14 +73,27 @@ public class InvestedPoint {
         return Result.failure(new SupraCause.RuleViolation("characteristic.points.floored", name.toString()));
     }
 
-    public Map<PrimaryCharacteristicName, Integer> computeWithRace() {
-        return this.race
-                .characteristics()
-                .stream()
-                .collect(Collectors.toMap(
-                        PrimaryCharacteristic::name,
-                        c -> c.base() + this.mapOfInvestedPoints.getOrDefault(c.name(), 0)
-                ));
+    /** The points that the new race allows: the excess is erased, the rest is kept. */
+    public InvestedPoint adaptedTo(final Race newRace) {
+        final var adapted = InvestedPoint.with(this.mapOfInvestedPoints, newRace);
+
+        adapted.mapOfInvestedPoints.replaceAll((_, points) -> Math.min(points, adapted.maxByCharacteristic));
+        for (final var name : PrimaryCharacteristicName.values()) {
+            while (adapted.getTotalOfInvestedPointOnTheCategory(name) > adapted.maxByCategory) {
+                adapted.mapOfInvestedPoints.merge(adapted.getHighestOfTheCategory(name), -1, Integer::sum);
+            }
+        }
+
+        return adapted;
+    }
+
+    private PrimaryCharacteristicName getHighestOfTheCategory(final PrimaryCharacteristicName name) {
+        final var category = PrimaryCharacteristicName.getCategoryRelatedTo(name);
+
+        return Arrays.stream(PrimaryCharacteristicName.values())
+                .filter(category::contains)
+                .reduce(name, (highest, other) ->
+                        this.mapOfInvestedPoints.getOrDefault(other, 0) > this.mapOfInvestedPoints.getOrDefault(highest, 0) ? other : highest);
     }
 
     public Map<PrimaryCharacteristicName, Integer> getInvestedPoints() {

@@ -4,11 +4,10 @@ import be.charleshornick.supra.lib.cqs.core.QueryHandler;
 import be.charleshornick.supra.chargen.retrieve.snapshot.GetLatestSnapshot;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
-import org.pragmatica.lang.Option;
 import org.pragmatica.lang.Result;
 
 @Named
-class GetLatestSnapshotHandler implements QueryHandler<Option<SnapshotProjection>, GetLatestSnapshotQuery> {
+class GetLatestSnapshotHandler implements QueryHandler<SnapshotProjection, GetLatestSnapshotQuery> {
 
     private final GetLatestSnapshot getLatestSnapshot;
 
@@ -18,11 +17,11 @@ class GetLatestSnapshotHandler implements QueryHandler<Option<SnapshotProjection
     }
 
     @Override
-    public Result<Option<SnapshotProjection>> handle(final GetLatestSnapshotQuery query) {
+    public Result<SnapshotProjection> handle(final GetLatestSnapshotQuery query) {
         return Result.success(query)
                 .map(GetLatestSnapshotQuery::characterName)
                 .flatMap(this.getLatestSnapshot::forCharacterNamed)
-                .map(opt -> opt.map(SnapshotProjection::from));
+                .map(SnapshotProjection::from);
     }
 
     @Override

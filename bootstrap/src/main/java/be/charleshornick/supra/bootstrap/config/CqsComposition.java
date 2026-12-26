@@ -10,7 +10,7 @@ import org.springframework.context.annotation.Configuration;
 import java.util.List;
 
 @Configuration(proxyBeanMethods = false)
-class CqsComposition {
+public class CqsComposition {
 
     @Bean
     Bus bus(final List<CommandHandler<?>> commandHandlers, final List<QueryHandler<?, ?>> queryHandlers) {

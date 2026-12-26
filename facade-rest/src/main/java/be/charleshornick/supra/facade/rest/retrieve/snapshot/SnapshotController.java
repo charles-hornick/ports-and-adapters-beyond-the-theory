@@ -27,9 +27,6 @@ final class SnapshotController {
     @GetMapping("/snapshots/latest")
     ResponseEntity<?> getLatestSnapshot(@PathVariable final String characterName) {
         return this.bus.executeQuery(new GetLatestSnapshotQuery(characterName))
-                .fold(
-                        ResultResponseMapper::toError,
-                        snapshot -> ResponseEntity.of(snapshot.toOptional())
-                );
+                .fold(ResultResponseMapper::toError, ResponseEntity::ok);
     }
 }

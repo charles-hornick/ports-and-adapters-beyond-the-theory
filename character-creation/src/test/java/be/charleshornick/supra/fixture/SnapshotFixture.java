@@ -30,18 +30,6 @@ public interface SnapshotFixture {
                 .getForAction(Action.DEFINE_RACE);
     }
 
-    static Snapshot getOneWithRaceReinitialized() {
-        final var base = SnapshotBuilder
-                .basedOnPreviousSnapshot(getDefaultOne())
-                .updateRaceWith(RaceFixture.dwarf())
-                .getForAction(Action.DEFINE_RACE);
-
-        return SnapshotBuilder
-                .basedOnPreviousSnapshot(base)
-                .updateRaceWith(RaceFixture.get(RaceName.UNDEFINED))
-                .getForAction(Action.DEFINE_RACE);
-    }
-
     static Snapshot getHighHuman() {
         return SnapshotBuilder
                 .basedOnPreviousSnapshot(getDefaultOne())
@@ -61,6 +49,13 @@ public interface SnapshotFixture {
                 .basedOnPreviousSnapshot(baseWithRace)
                 .updateInvestedPointsWith(InvestedPoint.with(points, race))
                 .getForAction(Action.ADD_POINT_TO_CHARACTERISTIC);
+    }
+
+    static Snapshot getWithProfessionAndInvestedPointIn(final RaceName raceName, final ProfessionName professionName, final Map<PrimaryCharacteristicName, Integer> points) {
+        return SnapshotBuilder
+                .basedOnPreviousSnapshot(getWithRaceAndInvestedPointIn(raceName, points))
+                .updateProfessionWith(ProfessionFixture.get(professionName))
+                .getForAction(Action.DEFINE_PROFESSION);
     }
 
     static Snapshot getHumanWarrior() {
@@ -91,7 +86,7 @@ public interface SnapshotFixture {
                 .getForAction(Action.DEFINE_PROFESSION);
     }
 
-    static Snapshot DwarfKraenWarrior() {
+    static Snapshot gnomeKraenWarrior() {
         final var race = RaceFixture.gnome();
 
         final var snapshotWithRace = SnapshotBuilder
@@ -103,9 +98,10 @@ public interface SnapshotFixture {
                 .basedOnPreviousSnapshot(snapshotWithRace)
                 .updateInvestedPointsWith(InvestedPoint.with(
                         Map.of(
-                                PrimaryCharacteristicName.COURAGE, 5,
+                                PrimaryCharacteristicName.COURAGE, 3,
+                                PrimaryCharacteristicName.WILLPOWER, 2,
                                 PrimaryCharacteristicName.CONSTITUTION, 5,
-                                PrimaryCharacteristicName.STRENGTH, 6
+                                PrimaryCharacteristicName.STRENGTH, 5
                         ),
                         race
                 ))

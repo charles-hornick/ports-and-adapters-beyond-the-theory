@@ -24,21 +24,7 @@ public record Prerequisite(Map<PrimaryCharacteristicName, Integer> characteristi
         );
     }
 
-    public boolean arePrerequisiteFulfilled(final Race race, final Map<PrimaryCharacteristicName, Integer> investedPoint) {
-        return this.isRaceAllowed(race.name()) &&
-                this.areCharacteristicsMatched(investedPoint);
-    }
-
-    private boolean isRaceAllowed(final RaceName name) {
-        return !this.forbiddenRace.contains(name);
-    }
-
-    private boolean areCharacteristicsMatched(final Map<PrimaryCharacteristicName, Integer> characteristics) {
-        return this.characteristicsToMatch.entrySet().stream()
-                .allMatch(e -> characteristics.getOrDefault(e.getKey(), 0) >= e.getValue());
-    }
-
-    public boolean isRaceForbidden(final Race race) {
-        return this.forbiddenRace.contains(race.name());
+    public boolean isRaceAllowed(final Race race) {
+        return !this.forbiddenRace.contains(race.name());
     }
 }

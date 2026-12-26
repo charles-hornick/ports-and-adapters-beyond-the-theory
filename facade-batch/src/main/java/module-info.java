@@ -11,4 +11,5 @@ module be.charleshornick.supra.facade.batch {
     requires static org.jspecify;
 
     opens be.charleshornick.supra.facade.batch to spring.core, spring.beans;
+    opens be.charleshornick.supra.facade.batch.create to spring.core, spring.beans;
 }

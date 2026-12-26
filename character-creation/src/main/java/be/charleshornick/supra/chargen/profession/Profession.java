@@ -6,7 +6,6 @@ import be.charleshornick.supra.chargen.race.Race;
 import org.pragmatica.lang.Result;
 
 import java.util.List;
-import java.util.Map;
 
 public record Profession(ProfessionName name,
                          ProfessionType type,
@@ -20,19 +19,19 @@ public record Profession(ProfessionName name,
         return new Profession(ProfessionName.UNDEFINED, ProfessionType.UNDEFINED, "", 0, Prerequisite.emptyPrerequisite(), List.of(), List.of());
     }
 
-    public boolean isRaceForbidden(final Race race) {
-        return this.prerequisite.isRaceForbidden(race);
+    public boolean isAllowedFor(final Race race) {
+        return this.prerequisite.isRaceAllowed(race);
     }
 
     public boolean isUndefined() {
         return this.name.isTechnical();
     }
 
-    public Result<Profession> validatePrerequisite(final Race name, final Map<be.charleshornick.supra.chargen.characteristic.PrimaryCharacteristicName, Integer> characteristics) {
-        if (this.type.isEvolutionType() || !this.prerequisite.arePrerequisiteFulfilled(name, characteristics)) {
-            return Result.failure(new SupraCause.RuleViolation("prerequisite.unfulfilled", "impossible.to.become." + this.name));
-        }
-        return Result.success(this);
+    /** The characteristics to reach are not checked here: the character may reach them later, or have a talent that waives them. */
+    public Result<Profession> validateForCreation() {
+        return this.type.isEvolutionType()
+                ? Result.failure(new SupraCause.RuleViolation("profession.evolution.not.allowed.at.creation", this.name.toString()))
+                : Result.success(this);
     }
 
     @Override

@@ -1,7 +1,7 @@
 # Article 2 — Organizing the Application with Package-by-Component
 
 > Part of the **"Ports & Adapters: Beyond the Theory"** series.
-> Previous: [Article 1 — Runtime Adapter Hot-Swapping](https://dev.to/charleshornick)
+> Previous: [Article 1 — Runtime Adapter Hot-Swapping](https://dev.to/charleshornick/runtime-adapter-hot-swapping-with-ports-adapters-the-pattern-alistair-cockburn-didnt-document-56cg)
 
 ## What this article explores
 
@@ -22,7 +22,7 @@ An RPG character creation system with real business rules:
 - Define a profession - constrained by race, invested points, and creation points
 - Invest points in primary characteristics - bounded by race-dependent limits per characteristic, per category, and globally
 
-Every action produces an immutable `Snapshot` of the character's state. The `Result<T>` type from [Pragmatica](https://github.com/pragmaticalabs/pragmatica) replaces exceptions everywhere (a dedicated article on this choice is coming.)
+Every action produces an immutable `Snapshot` of the character's state. The `Result<T>` type from [Pragmatica](https://github.com/pragmaticalabs/pragmatica) replaces exceptions everywhere (article 4 is dedicated to this choice).
 
 ## Package structure
 
@@ -56,17 +56,17 @@ be.charleshornick.supra
 │       ├── RemoveOnePoint.java              # package-private (step builder)
 │       └── Character.java                   # package-private
 │
-├── retrieve/                                # use cases: modify an existing character
+├── retrieve/                                # use cases: read races, professions and snapshots
 │   ├── race/
 │   │   ├── ForGettingRaces.java             # secondary port (specific)
-│   │   ├── GetAllRaces.java                 # primary port (public final)
+│   │   └── GetAllRaces.java                 # primary port (public final)
 │   ├── profession/
-│   │   ├── ForGettingProfessions.java       # secondary port (specific)
-│   │   ├── GetAllProfessions.java           # primary port (public final)
+│   │   ├── ForGettingProfession.java        # secondary port (specific)
+│   │   └── GetAllProfessions.java           # primary port (public final)
 │   └── snapshot/
 │       ├── ForGettingSnapshot.java          # secondary port (specific)
 │       ├── GetAllSnapshots.java             # primary port (public final)
-│       └── GetLatestSnapshot.java           # primary port (public final)
+│       └── GetLastestSnapshot.java          # primary port (public final)
 │
 ├── race/                                    # vocabulary: what a race IS
 │   ├── Race.java
@@ -89,7 +89,7 @@ be.charleshornick.supra
     └── InvestedPoint.java
 ```
 
-Actions (`creation/`, `define/`, `retrieve/`) are separated from vocabulary (`race/`, `profession/`, `characteristic/`). The former describe what you *do*, the latter describe what things *are*.
+Actions (`create/`, `define/`, `retrieve/`) are separated from vocabulary (`race/`, `profession/`, `characteristic/`). The former describe what you *do*, the latter describe what things *are*.
 
 ## How the ports read
 
@@ -104,7 +104,7 @@ Multi-step - the Step Builder enforces the protocol at compile time:
 ```java
 defineRace.named(RaceName.DWARF).toCharacterNamed("Borgrim");
 
-defineProfession.named(ProfessionName.GUERRIER).toCharacterNamed("Borgrim");
+defineProfession.named(ProfessionName.WARRIOR).toCharacterNamed("Borgrim");
 
 defineCharacteristic.byAddingOnePoint()
     .toCharacteristicNamed(PrimaryCharacteristicName.COURAGE)
@@ -129,7 +129,7 @@ The constructors of primary ports are `public`, a composition root (not in this 
 - AssertJ
 - Maven
 
-No Spring, no framework, no annotations in the application. This branch contains only the `supra` module (adapters and composition root are introduced in Article 3.)
+No Spring, no framework, no annotations in the application. This branch contains only the `supra` module (adapters and composition root are introduced in Article 3).
 
 ## Run the tests
 
@@ -140,18 +140,21 @@ mvn test
 
 ## Series overview
 
-| # | Article | Branch | Focus |
-|---|---------|--------|-------|
-| 1 | [Runtime Adapter Hot-Swapping](https://dev.to/charleshornick) | Separate repo | Automatic failover between adapters at runtime |
-| 2 | **Organizing the Application** | `article/2-package-by-component` | Structuring the application's internals with Brown |
-| 3 | Isolating with JPMS (coming soon) | `article/3-jpms-isolation` | Enforcing boundaries beyond package-private |
-| 4 | Testing with Result (coming soon) | — | Shared test scenarios, fakes over mocks |
-| 5 | Adapter Switching Strategies (coming soon) | — | Compile-time, config-time, runtime switching |
-| 6 | Spring Modulith + P&A (coming soon) | — | Bounded contexts and hexagonal internals |
+| # | Article | Branch |
+|---|---------|--------|
+| 1 | [Runtime Adapter Hot-Swapping](https://dev.to/charleshornick/runtime-adapter-hot-swapping-with-ports-adapters-the-pattern-alistair-cockburn-didnt-document-56cg) | Separate repository |
+| 2 | **Organizing the Application with Package-by-Component** | `article/2-package-by-component` |
+| 3 | [Isolating the Application with JPMS](https://dev.to/charleshornick/ports-adapters-beyond-the-theory-isolating-the-application-with-jpms-2gda) | `article/3-jpms-isolation` |
+| 4 | No exceptions, only `Result` (coming soon) | `article/4-no-exception` |
+| 5 | Composition Root (coming soon) | |
+| 6 | Testing in Ports & Adapters (coming soon) | |
+| 7 | Architecture-Driven AI Development (coming soon) | |
+| 8 | Adapter Switching Strategies (coming soon) | |
+| 9 | Spring Modulith and Ports & Adapters (coming soon) | |
 
 ## Acknowledgements
 
-This series exists because [Alistair Cockburn](https://en.wikipedia.org/wiki/Alistair_Cockburn) shared Article 1 and described the approach as *"an amazing use of Hexagonal Architecture."* The architectural decisions in this codebase are grounded in [his original text](https://alistair.cockburn.us/hexagonal-architecture).
+This series exists because [Alistair Cockburn](https://en.wikipedia.org/wiki/Alistair_Cockburn) shared Article 1 and described it as *"an amazing (to me) use of Hexagonal Architecture"*. The architectural decisions in this codebase are grounded in [his original text](https://alistair.cockburn.us/hexagonal-architecture).
 
 Package-by-component is Simon Brown's concept, detailed in his work on the [C4 model](https://c4model.com/) and software architecture.
 

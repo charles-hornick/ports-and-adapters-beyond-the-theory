@@ -20,7 +20,6 @@ public final class TransactionalHandlerPostProcessor implements BeanPostProcesso
     @Override
     public Object postProcessAfterInitialization(final Object bean, final String name) {
         return switch (bean) {
-            case NonTransactional _ -> bean;
             case CommandHandler<?> handler -> new TransactionalCommandDecorator<>(handler, this.writeTx.get());
             case QueryHandler<?, ?> handler -> new ReadOnlyQueryDecorator<>(handler, this.readOnlyTx.get());
             default -> bean;

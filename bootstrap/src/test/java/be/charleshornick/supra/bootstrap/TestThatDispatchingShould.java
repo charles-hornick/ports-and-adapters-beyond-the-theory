@@ -6,7 +6,6 @@ import be.charleshornick.supra.chargen.retrieve.snapshot.GetLatestSnapshot;
 import be.charleshornick.supra.lib.cqs.core.Bus;
 import be.charleshornick.supra.lib.cqs.core.Command;
 import be.charleshornick.supra.lib.cqs.core.CommandHandler;
-import be.charleshornick.supra.lib.cqs.core.NonTransactional;
 import be.charleshornick.supra.lib.cqs.core.Query;
 import be.charleshornick.supra.lib.cqs.core.QueryHandler;
 import org.junit.jupiter.api.DisplayName;
@@ -18,7 +17,6 @@ import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.TransactionStatus;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.util.function.Supplier;
 
@@ -54,17 +52,6 @@ class TestThatDispatchingShould {
     }
 
     @Test
-    @DisplayName("Return a technical failure when a non transactional handler has a bug")
-    void returnATechnicalFailureWhenANonTransactionalHandlerHasABug() {
-        final var bug = new IllegalStateException("bug");
-        final var handler = new ANonTransactionalQueryHandler(() -> { throw bug; });
-
-        try (var application = ApplicationFixture.start("sqlite", context -> addQuery(context, handler))) {
-            assertThat(application.getBean(Bus.class).executeQuery(new AQuery())).isEqualTo(defect(bug));
-        }
-    }
-
-    @Test
     @DisplayName("Return a technical failure when the transaction cannot start")
     void returnATechnicalFailureWhenTheTransactionCannotStart() {
         final var noConnection = new CannotCreateTransactionException("no connection");
@@ -75,18 +62,6 @@ class TestThatDispatchingShould {
             addQuery(context, handler);
         })) {
             assertThat(application.getBean(Bus.class).executeQuery(new AQuery())).isEqualTo(defect(noConnection));
-        }
-    }
-
-    @Test
-    @DisplayName("Run a non transactional handler without transaction")
-    void runANonTransactionalHandlerWithoutTransaction() {
-        final var handler = new ANonTransactionalQueryHandler(
-                () -> Result.success(TransactionSynchronizationManager.isActualTransactionActive())
-        );
-
-        try (var application = ApplicationFixture.start("sqlite", context -> addQuery(context, handler))) {
-            assertThat(application.getBean(Bus.class).executeQuery(new AQuery())).isEqualTo(Result.success(false));
         }
     }
 
@@ -125,20 +100,6 @@ class TestThatDispatchingShould {
     }
 
     private record AQueryHandler(Supplier<Result<Boolean>> behaviour) implements QueryHandler<Boolean, AQuery> {
-
-        @Override
-        public Result<Boolean> handle(final AQuery query) {
-            return this.behaviour.get();
-        }
-
-        @Override
-        public Class<AQuery> queryType() {
-            return AQuery.class;
-        }
-    }
-
-    private record ANonTransactionalQueryHandler(Supplier<Result<Boolean>> behaviour)
-            implements QueryHandler<Boolean, AQuery>, NonTransactional {
 
         @Override
         public Result<Boolean> handle(final AQuery query) {

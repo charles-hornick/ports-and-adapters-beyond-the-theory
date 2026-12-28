@@ -19,6 +19,7 @@
 - No exception crosses a port. A business failure is a `Result.failure` carrying a `SupraCause`. Exceptions stay inside the secondary adapter that triggers them.
 - The application decides what is valid. An adapter only rejects what cannot be read (malformed body, unknown enum value).
 - Only `bootstrap` knows which adapters are combined, so transactions are decided there. Never use `@Transactional`, and never add a `TransactionManager` port.
+- A command is an atomic unit: its handler never calls the bus. A nested command would join the transaction of the outer one, and one failure would cancel everything, even what already returned a success. A sequence of commands belongs to the primary adapter, as in `CharacterImportScheduler`.
 - Each primary adapter owns its commands. `facade-batch` never reuses those of `facade-rest`.
 - The 12 creation points are a starting capital, not a spending limit. The balance can be negative during the creation: it is checked once, when the character is completed (not implemented yet). Do not add a guard per choice.
 - The characteristics that a profession requires are not checked during the creation either: points can be invested later, and a talent can waive them.

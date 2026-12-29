@@ -145,7 +145,7 @@ mvn test
 | 1 | [Runtime Adapter Hot-Swapping](https://dev.to/charleshornick/runtime-adapter-hot-swapping-with-ports-adapters-the-pattern-alistair-cockburn-didnt-document-56cg) | Separate repository |
 | 2 | **Organizing the Application with Package-by-Component** | `article/2-package-by-component` |
 | 3 | [Isolating the Application with JPMS](https://dev.to/charleshornick/ports-adapters-beyond-the-theory-isolating-the-application-with-jpms-2gda) | `article/3-jpms-isolation` |
-| 4 | No exceptions, only `Result` (coming soon) | `article/4-no-exception` |
+| 4 | [No exceptions, only `Result`](https://dev.to/charleshornick/ports-adapters-beyond-the-theory-no-exceptions-only-result-2nf8) | `article/4-no-exception` |
 | 5 | Composition Root (coming soon) | |
 | 6 | Testing in Ports & Adapters (coming soon) | |
 | 7 | Architecture-Driven AI Development (coming soon) | |

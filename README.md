@@ -1,96 +1,56 @@
-# Article 4: No exceptions, only `Result`
+# Article 5: where a transaction ends
 
-> Part of the **"Ports & Adapters: Beyond the Theory"** series.
-> Previous: [Article 3, Isolating the Application with JPMS](https://dev.to/charleshornick/ports-adapters-beyond-the-theory-isolating-the-application-with-jpms-2gda)
+> This branch is a demonstration, not a starting point. The code of article 5 is on [`article/5-composition-root`](https://github.com/charles-hornick/ports-and-adapters-beyond-the-theory/tree/article/5-composition-root).
 
-## What this article explores
+Part of the **"Ports & Adapters: Beyond the Theory"** series.
 
-An exception chooses who catches it. With a single primary adapter, nobody notices. With two, a REST facade protected by a `@RestControllerAdvice` and a scheduled batch that is not, the same duplicate name gives a clean `409` on one side and stops the import halfway on the other.
+## What this branch shows
 
-On this branch, no exception crosses a port. A business failure is a value, `Result<T>`, and each primary adapter translates it in its own way.
+In article 5, the composition root gives each command its own transaction. Two situations break this: a command that sends other commands, and an event published before the commit. Both can be replayed here, with the real composition and an SQLite database in memory.
 
-The problem itself can be reproduced on [`article/4-exception-counter-example`](https://github.com/charles-hornick/ports-and-adapters-beyond-the-theory/tree/article/4-exception-counter-example).
+Everything is in the tests of `bootstrap`. The production code is the one of `article/5-composition-root`.
 
-## Run
+## Reproduce it
 
 Requires JDK 25.
 
 ```bash
-mvn verify
-java -jar bootstrap/target/character-creation.jar --spring.profiles.active=sqlite,batch
+mvn -pl bootstrap -am test -Dtest='TestThatSending*,TestThatPublishing*' -Dsurefire.failIfNoSpecifiedTests=false
 ```
 
-Two seconds after startup, the batch imports six names. The fourth one is a duplicate:
+The tests are green: they describe what happens, not what should happen.
 
-```
-INFO  imported character 'Zaela'
-INFO  imported character 'Elandra'
-INFO  imported character 'Thusk'
-WARN  skipped character 'Zaela': character.name.already.exists
-INFO  imported character 'Mirelle'
-INFO  imported character 'Kazadin'
-INFO  import finished: 5/6 characters created
-```
+### 1. A handler that sends commands
 
-The same duplicate through REST gives a `409`:
+Four creations: `Astrid`, `Brom`, `Astrid`, `Cedany`. The third one is a duplicate, and the sender accepts this failure.
 
-```bash
-curl -i -X POST localhost:8080/characters -H 'Content-Type: application/json' -d '{"characterName":"Zaela"}'
-```
-
-Without the option, only the REST facade starts. More requests to replay are in [`facade-rest/http/example.http`](facade-rest/http/example.http).
-
-The data is stored in `supra.db`, in the current directory. Delete the file to start over. If it comes from an older version of this branch, delete it too: the schema has changed.
-
-## Modules
-
-| Module | Role |
-|---|---|
-| `character-creation` | The application. Depends on Pragmatica only, no framework |
-| `facade-rest` | Primary adapter: HTTP |
-| `facade-batch` | Primary adapter: scheduled import |
-| `storage-sqlite` | Secondary adapter: characters and their snapshots |
-| `compendium-json` | Secondary adapter: races and professions |
-| `cqs-core` | `Bus`, commands, queries and their handlers. No Spring |
-| `cqs-spring` | The Spring implementation of the bus, and the transactional decorators |
-| `bootstrap` | Composition root: the only module that knows which adapters are combined |
-
-`character-creation` was called `supra` in the previous articles. Supra is now the name of the product only.
-
-## How a failure travels
-
-1. **It starts with a type.** `SupraCause` is a sealed interface with five categories. They describe a meaning, never an HTTP status.
-2. **The secondary adapter stops the exceptions.** `SnapshotStorage` turns a constraint violation into a `Conflict`, and an unavailable database into a `Technical`.
-3. **The application qualifies.** An empty `Option` from the storage becomes a `NotFound` in the use case.
-4. **Each primary adapter translates.** The REST facade answers with a status, the batch logs a line and goes on.
-
-| `SupraCause` | REST | Example |
+| Who sends the commands | Answers | Stored |
 |---|---|---|
-| `NotFound` | 404 | the character does not exist |
-| `InvalidInput` | 400 | blank name, unknown race |
-| `Conflict` | 409 | the name is already taken |
-| `RuleViolation` | 422 | adding a point before choosing a race |
-| `Technical` | 500 | database unavailable or inconsistent |
+| A caller, in front of the bus | success, success, conflict, success | `Astrid`, `Brom`, `Cedany` |
+| A handler, behind the bus | success, success, conflict, success | nothing |
 
-When several causes are reported together, a `Technical` hides the others. Otherwise the status follows the order of this table, and every message is returned.
+The answers are the same. In the second case, the four commands have joined the transaction of the handler that sends them. The duplicate marks it for rollback, and the commit is refused once everything is done.
+
+This is why a command is an atomic unit, and why its handler never calls the bus.
+
+### 2. An event published before or after the commit
+
+A command creates `Astrid` and publishes an event. A synchronous listener reacts with a second command, which fails because `Brom` already exists.
+
+| Order of the decorators, behind the defect barrier | Answer to the first command | `Astrid` |
+|---|---|---|
+| `Publishing(Transactional(handler))` | success | stored |
+| `Transactional(Publishing(handler))` | `handler.defect` | not stored |
+
+The handlers and the decorators are the same. Only their order changes, and only the composition root knows it.
 
 ## Where to look
 
-| File | What it shows |
+| File, in the tests of `bootstrap` | What it does |
 |---|---|
-| `CreateCharacter` | a port whose signature says that it can fail |
-| `SupraCause` | the categories of failure |
-| `SnapshotStorage` | where exceptions are born, and where they stop |
-| `ResultResponseMapper` | a `switch` without `default`, checked by the compiler |
-| `CharacterImportScheduler` | the batch, with its own way to handle a failure |
-| `TransactionalCommandDecorator` | a rollback decided by a `Result`, without an exception |
-
-## Key decisions
-
-- **The application validates, the adapters read.** An adapter only rejects what cannot be read: a malformed body or an unknown race name. Everything else is decided by the application.
-- **Each primary adapter owns its commands.** The ones of the batch look like the ones of the REST facade, and they are still separate.
-- **No `@Transactional`.** Whether a transaction is needed depends on the storage, and only `bootstrap` knows which one is plugged in.
-- **The module of the application stays closed.** No `opens`, and no `exports ... to`.
+| `TestThatSendingSeveralCommandsShould` | the same commands, sent from both sides of the bus |
+| `TestThatPublishingAnEventShould` | the same decorators, stacked in both orders |
+| `PublishingCommandDecorator` | publishes an event when a command succeeds. Supra does not need it, so it stays in the tests |
 
 ## Series overview
 
@@ -99,8 +59,8 @@ When several causes are reported together, a `Technical` hides the others. Other
 | 1 | [Runtime Adapter Hot-Swapping](https://dev.to/charleshornick/runtime-adapter-hot-swapping-with-ports-adapters-the-pattern-alistair-cockburn-didnt-document-56cg) | Separate repository |
 | 2 | [Organizing the Application with Package-by-Component](https://dev.to/charleshornick/ports-adapters-beyond-the-theory-organizing-the-application-with-package-by-component-49m3) | `article/2-package-by-component` |
 | 3 | [Isolating the Application with JPMS](https://dev.to/charleshornick/ports-adapters-beyond-the-theory-isolating-the-application-with-jpms-2gda) | `article/3-jpms-isolation` |
-| 4 | **No exceptions, only `Result`** (coming soon) | `article/4-no-exception` |
-| 5 | Composition Root (coming soon) | |
+| 4 | [No exceptions, only `Result`](https://dev.to/charleshornick/ports-adapters-beyond-the-theory-no-exceptions-only-result-2nf8) | `article/4-no-exception`<br>`article/4-exception-counter-example` |
+| 5 | **Composition Root** (coming soon) | `article/5-composition-root`<br>`article/5-transaction-boundaries` |
 | 6 | Testing in Ports & Adapters (coming soon) | |
 | 7 | Architecture-Driven AI Development (coming soon) | |
 | 8 | Adapter Switching Strategies (coming soon) | |

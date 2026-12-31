@@ -1,3 +1,9 @@
+# This branch is a demonstration
+
+- It shows what happens to a transaction when commands are nested, or chained by an event. In `TestThatSendingSeveralCommandsShould`, a handler calls the bus on purpose. Do not fix this.
+- Everywhere else, the rules below apply.
+- The demonstration lives in the tests of `bootstrap`. Do not move it to the production code, and do not merge this branch into another article. Fixes come from `article/5-composition-root`.
+
 # Commands
 
 - Requires JDK 25 (`JAVA_HOME` must point to it).
